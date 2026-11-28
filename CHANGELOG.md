@@ -7,6 +7,7 @@ headings below. Packaging and GitHub Releases copy this text.
 ## [Unreleased]
 
 ### Added features
+- Contents has a Back button that restores the previous folder, view, or search results, including filters and pagination.
 - Grades are grouped by course, with newest deadlines first by default. Reverse deadline order or choose alphabetical order within each course.
 - You can skip the external-browser Blackboard sign-in reminder for 30 minutes when opening a file or assignment.
 - Opening Blackboard in an external browser now shows a sign-in reminder with your saved username. Open Blackboard sign-in, then return to WhiteBoard and choose **Open page**; already signed-in users can open the page directly.

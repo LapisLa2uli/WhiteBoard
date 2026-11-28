@@ -19,6 +19,7 @@ with tempfile.TemporaryDirectory(prefix='whiteboard-tests-') as directory:
         ['node', 'tests/loading_navigation.cjs'],
         ['node', 'tests/browser_notice.cjs'],
         ['node', 'tests/contents_search.cjs'],
+        ['node', 'tests/contents_navigation.cjs'],
         ['node', 'tests/color_picker.cjs'],
         ['node', 'tests/metadata_requests.cjs'],
     ):

@@ -18,6 +18,7 @@ let calendarReturn = null;
 let calendarAnchor = startOfDay(new Date());
 let contentsMode = "tree";
 let contentsPath = [];
+let contentsHistory = [];
 let contentsExpanded = new Set();
 let contentsSelected = new Set();
 let contentsFolders = new Set();
@@ -274,6 +275,7 @@ function controlOf(event) {
 
 function onClick(event) {
   const source = controlOf(event);
+  if (source.closest('#contents-back')) { contentsBack(); return; }
   if (source.closest("#browser-open-cancel")) { browserOpenDialog=null;paintPage();return; }
   if (source.closest("#browser-signin")) { continueBrowserOpen("signin");return; }
   if (source.closest("#browser-open-page")) { continueBrowserOpen("page");return; }
@@ -505,6 +507,7 @@ function onClick(event) {
   }
   const contentsModeBtn = source.closest("[data-contents-mode]");
   if (contentsModeBtn) {
+    rememberContentsLocation();
     contentsMode = contentsModeBtn.dataset.contentsMode;
     persistSettings({ contents_view_mode: contentsMode });
     paintPage();
@@ -512,6 +515,7 @@ function onClick(event) {
   }
   const expandBtn = source.closest("[data-expand]");
   if (expandBtn) {
+    rememberContentsLocation();
     const key = expandBtn.dataset.expand;
     if (contentsExpanded.has(key)) contentsExpanded.delete(key);
     else contentsExpanded.add(key);
@@ -525,12 +529,14 @@ function onClick(event) {
     return;
   }
   if ((source.closest("[id]") || source).id === "contents-up") {
+    rememberContentsLocation();
     contentsPath = contentsPath.slice(0, -1);
     paintPage();
     return;
   }
   const crumb = source.closest("[data-crumb]");
   if (crumb) {
+    rememberContentsLocation();
     const index = Number(crumb.dataset.crumb);
     contentsPath = index < 0 ? [] : contentsPath.slice(0, index + 1);
     paintPage();
@@ -546,6 +552,7 @@ function onClick(event) {
     return;
   }
   if (source.closest("#contents-view-selected")) {
+    rememberContentsLocation();
     contentsOnlySelected = !contentsOnlySelected;
     paintPage();
     return;
@@ -1285,6 +1292,8 @@ function paintCalendarRoot() {
 }
 
 function paintContentsRoot() {
+  const back = document.getElementById('contents-back');
+  if (back) back.disabled = !contentsHistory.length;
   const root = document.getElementById("contents-root");
   if (!root) {
     paintPage();
@@ -1847,6 +1856,7 @@ function contentsView() {
     <p class="muted">Course files. Metadata loads with Refresh; files download only when you choose Download.</p>
     ${state.content_notice ? `<p class="muted" role="status">${escapeHtml(state.content_notice)}</p>` : ""}
     <div class="row">
+      <button class="outline-btn" id="contents-back" type="button" ${contentsHistory.length ? '' : 'disabled'}>Back</button>
       ${["tree", "folder", "columns"].map((mode) => {
         const label = mode[0].toUpperCase() + mode.slice(1);
         return `<button class="${contentsMode === mode ? "fill-btn" : "outline-btn"}" data-contents-mode="${mode}">${label}</button>`;
@@ -1891,6 +1901,7 @@ function paintContentsSearchControls() {
 }
 
 function clearContentsSearch() {
+  if (query.contents) rememberContentsLocation();
   clearTimeout(searchTimer);
   query.contents = ""; contentsSearchHere = false; pages["contents-search"] = 0;
   const input = document.getElementById("contents-search");
@@ -2070,6 +2081,7 @@ function contentsSearchView(courses, nodes, needle) {
 }
 
 function revealContent(key) {
+  rememberContentsLocation();
   query.contents = "";
   const nodes = state.content_nodes || [];
   if (key.startsWith("course:")) {
@@ -2272,12 +2284,36 @@ function pathLabel(courses, nodes, key) {
 }
 
 function contentsOpenFolder(parentKey, childKey) {
+  rememberContentsLocation();
   if (!parentKey) {
     contentsPath = [childKey];
     return;
   }
   const index = contentsPath.indexOf(parentKey);
   contentsPath = index >= 0 ? contentsPath.slice(0, index + 1).concat(childKey) : [parentKey, childKey];
+}
+
+function rememberContentsLocation() {
+  const location = {path:[...contentsPath], mode:contentsMode, expanded:[...contentsExpanded],
+    query:query.contents, onlySelected:contentsOnlySelected, here:contentsSearchHere,
+    courseMode:contentsCourseMode, courseIds:[...contentsCourseIds], sort:{...contentsSort},
+    pages:Object.fromEntries(Object.entries(pages).filter(([key]) => key.startsWith('contents-')))};
+  if (JSON.stringify(contentsHistory.at(-1)) !== JSON.stringify(location)) contentsHistory.push(location);
+  if (contentsHistory.length > 50) contentsHistory.shift();
+}
+
+function contentsBack() {
+  const previous = contentsHistory.pop();
+  if (!previous) return;
+  clearTimeout(searchTimer);
+  contentsPath = previous.path; contentsMode = previous.mode;
+  contentsExpanded = new Set(previous.expanded); query.contents = previous.query;
+  contentsOnlySelected = previous.onlySelected; contentsSearchHere = previous.here;
+  contentsCourseMode = previous.courseMode; contentsCourseIds = new Set(previous.courseIds);
+  contentsSort = previous.sort;
+  Object.keys(pages).filter(key => key.startsWith('contents-')).forEach(key => { delete pages[key]; });
+  Object.assign(pages, previous.pages);
+  paintPage();
 }
 
 function millerColumns(path) {
@@ -3150,6 +3186,7 @@ async function finishSignOut(keep, keepCrawlCache = true) {
     manualMarks.clear(); contentsSelected.clear(); selectedAssignments.clear();
     query = {assignments:"", grades:"", courses:"", contents:""}; pages = {};
     gradesSort = "deadline-desc";
+    contentsHistory = []; contentsPath = []; contentsExpanded.clear();
     contentsCourseMode = "all"; contentsCourseIds.clear(); contentsSearchHere = false;
     await loadState(); go("/login"); render();
   } catch (error) { showError(error); }

@@ -53,6 +53,8 @@ Grades are grouped by course. **Sort grades by** orders each course’s graded/p
 
 Contents opens each indexed file's original URL, including Blackboard attachment downloads and embedded PDFs.
 
+Use **Back** in Contents to undo folder navigation or return from a search result to the previous search and filters. **Up** still goes to the parent folder. History lasts for the current sign-in.
+
 Refresh checks a compact list of course content and reuses saved file details when their revisions match. New or changed items are loaded again; grades, deadlines, and submission status still refresh independently. **Settings → Storage and refresh → Full refresh** rechecks file details immediately. They are also rechecked daily.
 
 Sign-out defaults to **Keep file index for faster next sign-in**. This retains file names, course-page content, links, sizes, and revision records in an account-scoped `crawl-cache.json` on this computer. It contains no saved grades, cookies, or login credentials, and the app only uses it after verifying the same school and user. It is separate from an offline dashboard and is not displayed while signed out. Clear both sign-out options to remove the saved dashboard and file index, including backups. A cache from before daily revalidation is due can reuse unchanged details on the next sign-in; daily/full refresh still rechecks them.

@@ -29,6 +29,16 @@ Deterministic logout/restart/login tests verify that two unchanged source items 
 
 ## Validation
 
+### Startup and navigation follow-up — 28 November 2026
+
+The user's saved index contained 752 source records, including 90 with failed attachment verification and no successful check timestamp. Such records previously retried on every refresh. The new 30-minute delay is tied to the observed revision and survives snapshot serialization. Tests cover an immediate restart, retry at expiry, changed revisions, and Full refresh. This does not eliminate compact inventories or daily revalidation, and is not a promise of zero requests on startup.
+
+The reported National Holiday Practice Exercises folder in the IB MAA course contained four indexed PDFs with Blackboard content-storage URLs. The page-opening resolver now preserves all four exact destinations. Read-only checks in an isolated authenticated Edge context returned HTTP 200 and a PDF content type for all four; none redirected to Blackboard home. The context was closed after testing, and no school content was changed.
+
+A synthetic Edge test against the real app HTML/JavaScript confirmed Return-to-submit sends one login request, the deadline stage opens the dashboard, and Home, Assignments, Calendar, Grades, Contents, and Settings remain navigable while the job reports busy. It also exercised folder navigation and Back, double-click file opening, and keyboard Enter file opening. No application credentials or real school requests are used by `tools/verify_navigation.py` (requires developer-installed Playwright and Edge). The existing Return binding needed no further implementation change.
+
+Full regressions: 91 Python tests plus JavaScript syntax and UI suites. Grades have course groups, default newest-deadline ordering, reversed deadline ordering, and alphabetical choices. Native macOS acceptance has not been repeated for this follow-up.
+
 `python tools/test.py`: 50 Python regressions plus JavaScript syntax/UI checks. Incremental cases cover persisted-cache reuse, attachment groups, additions/edits/moves, newly visible old content, two-pass removals, incomplete and forbidden scopes, failed attachment recovery, malformed timestamps, pagination failure/cycles/duplicates/foreign URLs, full/daily refresh, account and school isolation, filtered-course cache retention, old-cache migration, cancellation, and the Full refresh API flag.
 
 Read-only Windows WebView2 test against the configured school on 8 October 2026, using fresh request caches for each run:

@@ -1,0 +1,42 @@
+"""Synthetic Edge interaction check; requires Playwright and installed Edge. No school login."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch(channel='msedge',headless=True);page=b.new_page()
+ page.add_init_script('''window.chrome ||= {};window.calls=[];window.signed=false;
+ const course={id:'c',name:'Math',fill:'#eef',ink:'#227'};
+ const assignment={id:'a',assignment_id:'a',course_id:'c',course:'Math',title:'Practice',kind:'assignment',ts:Date.now()/1000+3600,status:'todo',fill:'#eef',ink:'#227',url:'https://school.example/assignment'};
+ const nodes=[{id:'folder',name:'Exercises',kind:'folder',course_id:'c'},{id:'pdf',parent_id:'folder',course_id:'c',name:'Practice.pdf',kind:'file',extension:'pdf',url:'https://school.example/file',size_label:'2 KB',date:'Today'}];
+ const fixture={has_snapshot:true,auth_required:false,assignments:[assignment],calendar:[assignment],home_due:[assignment],home_grades:[],courses:[course],graded:[],pending:[],score_lines:[],course_pages:{},content_nodes:[],revision:1,content_loaded:false,files_indexed:false,partial:true,page_opener:'builtin',base_url:'https://school.example',job:{error:''}};
+ window.chrome.webview={addEventListener(_,cb){this.receive=cb},postMessage(raw){const {id,path,body}=JSON.parse(raw);window.calls.push({path,body});let result={};
+ if(path==='/api/state') result=window.signed?fixture:{has_snapshot:false,base_url:'https://school.example'};
+ if(path==='/api/login')window.signed=true;
+ if(path==='/api/progress')result={id:'job',busy:true,stage:'deadlines',revision:1,percent:.2,message:'Loading grades and files',kind:'login'};
+ if(path==='/api/content')result={content_nodes:nodes,content_loaded:true,revision:1};
+ if(path==='/api/course')result={course_pages:{c:{upcoming:[assignment],grades:[]}}};
+ if(path==='/api/open')result={ok:true};
+ queueMicrotask(()=>this.receive({data:{id,body:result}}));}};
+ ''')
+ errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.goto((Path(__file__).resolve().parents[1] / 'static/index.html').as_uri())
+ page.locator('#user').fill('demo');page.locator('#pass').fill('fixture');page.locator('#pass').press('Enter')
+ page.locator('#shell').wait_for()
+ assert page.evaluate("window.calls.filter(c=>c.path==='/api/login').length")==1
+ print('Return submits exactly once; first deadline stage opens dashboard',flush=True)
+ for route in ['/assignments','/calendar','/grades','/contents','/settings','/home']:
+  page.locator('nav [data-go="'+route+'"]').click()
+  page.wait_for_function('location.hash==='+repr('#'+route))
+  assert page.locator('#page-body').inner_text().strip()
+ print('All six primary pages navigate while job stays busy',flush=True)
+ page.locator('nav [data-go="/contents"]').click();page.locator('[data-contents-mode=folder]').click()
+ page.locator('[data-contents-open="course:c"]').first.click();page.locator('[data-contents-open="folder"]').first.click()
+ page.locator('#contents-back').click();assert page.locator('[data-contents-open="folder"]').count()>0
+ page.locator('[data-contents-open="folder"]').first.click()
+ page.locator('[data-row-id=pdf] .name').dblclick()
+ assert page.evaluate("window.calls.filter(c=>c.path==='/api/open').length")==1
+ print('Folder Back and file double-click passed',flush=True)
+ page.locator('[data-row-id=pdf] .name').focus();page.keyboard.press('Enter')
+ assert page.evaluate("window.calls.filter(c=>c.path==='/api/open').length")==2
+ print('Keyboard file activation passed',flush=True)
+ assert not errors,errors
+ b.close()

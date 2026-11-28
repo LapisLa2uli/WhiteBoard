@@ -196,7 +196,7 @@ class IncrementalTests(unittest.TestCase):
         self.assertFalse(second.completeness['files'])
         s.broken = False
         s.calls.clear()
-        deferred = run(s, second)
+        deferred = run(s, Snapshot.from_dict(second.to_dict()))
         self.assertEqual(deferred.content_cache['stats']['fetched'], 0)
         self.assertFalse(any('/attachments' in p for p in s.calls))
         self.assertFalse(deferred.completeness['files'])
@@ -204,6 +204,10 @@ class IncrementalTests(unittest.TestCase):
         third = run(s, deferred, now=NOW + timedelta(minutes=30))
         self.assertEqual(third.content_cache['stats']['fetched'], 1)
         self.assertTrue(third.completeness['files'])
+        s.items[0]['modified'] = '2026-10-04T00:00:00Z'
+        changed = run(s, deferred)
+        self.assertEqual(changed.content_cache['stats']['fetched'], 1)
+        self.assertTrue(changed.completeness['files'])
 
     def test_older_snapshot_keeps_unverified_nodes_during_upgrade(self):
         s = Session([])

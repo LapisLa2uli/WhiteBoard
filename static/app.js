@@ -708,6 +708,7 @@ function onChange(event) {
   if (event.target.id === "grades-sort") {
     gradesSort = event.target.value;
     pages.graded = 0; pages.pending = 0;
+    Object.keys(pages).filter(key => key.startsWith('grades-')).forEach(key => { pages[key] = 0; });
     paintListRoot(); return;
   }
   if (event.target.id === "contents-course-mode") {
@@ -1612,7 +1613,7 @@ function gradesView() {
       ["course-asc", "Course: A–Z"], ["course-desc", "Course: Z–A"],
       ["deadline-desc", "Deadline: newest first"], ["deadline-asc", "Deadline: oldest first"],
     ].map(([value, label]) => `<option value="${value}" ${gradesSort === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>
-    <p class="muted">Sort applies within each list. Missing deadlines appear last.</p>
+    <p class="muted">Grouped by course. Sort applies within each course's graded and pending lists. Missing deadlines appear last.</p>
     ${lines}
     <div id="list-root">${gradesLists()}</div>
     ${feedback ? feedbackModal() : ""}`;
@@ -1636,8 +1637,22 @@ function sortGrades(items) {
 function gradesLists() {
   const needle = query.grades.toLowerCase();
   const match = (grade) => inActiveFilter(grade.course_id) && `${grade.title} ${grade.course} ${grade.label} ${grade.note}`.toLowerCase().includes(needle);
-  return `${folder("graded", "Graded", sortGrades(state.graded.filter(match)), gradeCard)}
-    ${folder("pending", "Submitted, not graded", sortGrades(state.pending.filter(match)), gradeCard)}`;
+  const groups = new Map();
+  for (const [kind, items] of [['graded', state.graded], ['pending', state.pending]]) {
+    for (const grade of items.filter(match)) {
+      if (!groups.has(grade.course_id)) groups.set(grade.course_id, {id:grade.course_id, name:grade.course || 'Other', graded:[], pending:[]});
+      groups.get(grade.course_id)[kind].push(grade);
+    }
+  }
+  const courses = [...groups.values()].sort((a,b) => a.name.localeCompare(b.name, undefined, {numeric:true, sensitivity:'base'}) * (gradesSort === 'course-desc' ? -1 : 1));
+  return courses.map(course => {
+    const list = (kind, title) => {
+      const key = `grades-${encodeURIComponent(course.id)}-${kind}`;
+      if (!(key in openFolders)) openFolders[key] = true;
+      return folder(key, title, sortGrades(course[kind]), gradeCard);
+    };
+    return `<section class="grade-course"><h3>${escapeHtml(course.name)}</h3>${list('graded','Graded')}${list('pending','Submitted, not graded')}</section>`;
+  }).join('') || '<p class="empty">No grades match your search and course filters.</p>';
 }
 
 function courseView(id) {

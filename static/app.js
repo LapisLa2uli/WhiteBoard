@@ -1049,11 +1049,15 @@ function paintChrome() {
     const name = path === "/assignments" ? `${label}, ${todoCount()} to do` : label;
     return `<button class="nav-btn ${active}" data-go="${path}" aria-label="${escapeAttr(name)}" title="${escapeAttr(label)}" ${active ? 'aria-current="page"' : ''}>${navIcon(icon)}<span class="label">${label}</span>${badge}</button>`;
   }).join("");
-  topbar.innerHTML = `
+  const chromeHtml = `
     <button class="text-btn" id="sidebar-toggle" aria-label="Toggle course sidebar" aria-expanded="${!state.sidebar_collapsed}">☰</button>
     <nav class="primary-nav" aria-label="Main navigation">${nav}</nav>
     <button class="outline-btn pill" id="refresh" ${loading ? 'disabled' : ''}>Refresh</button>
     <details class="account-menu"><summary>Account</summary><div class="account-popover"><strong>${escapeHtml(state.user_name || state.username || "WhiteBoard")}</strong><p class="muted">${state.offline ? 'Offline copy · ' : ''}Updated ${escapeHtml(state.fetched_at)}</p><button class="text-btn" data-go="/settings">Settings</button><button class="text-btn" id="logout">Sign out</button></div></details>`;
+  if (topbar.whiteboardMarkup !== chromeHtml) {
+    topbar.innerHTML = chromeHtml;
+    topbar.whiteboardMarkup = chromeHtml;
+  }
   if (busySlot) {
     const on = busy || state.google_busy;
     busySlot.innerHTML = loading ? `<div class="sync-status" role="status">${escapeHtml(loading.message)} <button id="cancel-loading" class="text-btn">Cancel refresh</button>${state.partial ? '<span>Some details are still being verified.</span>' : ''}</div>` : `<div class="busy-bar ${on ? "" : "idle"}"><span></span></div>`;
@@ -3140,21 +3144,29 @@ async function ensureLazyContent() {
   if (!state || state.content_loaded || lazyRequests.has("content")) return;
   lazyRequests.add("content");
   const revision = state.revision;
+  const generation = pollGen;
   try {
     const result = await api("/api/content");
-    if (state.revision === revision) { Object.assign(state,result); contentIndex=null; if (route === "/contents") paintContentsRoot(); }
+    if (generation === pollGen && state.revision === revision) { Object.assign(state,result); contentIndex=null; if (route === "/contents") paintContentsRoot(); }
   } catch (error) { showError(error); }
-  finally { lazyRequests.delete("content"); }
+  finally {
+    lazyRequests.delete("content");
+    if (generation === pollGen && state.revision !== revision && route === "/contents") ensureLazyContent();
+  }
 }
 async function ensureLazyCourse(id) {
   if (state.course_pages[id] || lazyRequests.has(id)) return;
   lazyRequests.add(id);
   const revision = state.revision;
+  const generation = pollGen;
   try {
     const result=await api("/api/course",{id});
-    if (state.revision === revision) { Object.assign(state.course_pages,result.course_pages); if (route.startsWith("/courses/")) paintPage(); }
+    if (generation === pollGen && state.revision === revision) { Object.assign(state.course_pages,result.course_pages); if (route.startsWith("/courses/")) paintPage(); }
   } catch(error) { showError(error); }
-  finally { lazyRequests.delete(id); }
+  finally {
+    lazyRequests.delete(id);
+    if (generation === pollGen && state.revision !== revision && route === '/courses/' + encodeURIComponent(id)) ensureLazyCourse(id);
+  }
 }
 
 let a11yPending = false;

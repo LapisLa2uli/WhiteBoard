@@ -33,6 +33,8 @@ Run `python tools/test.py` for isolated regressions (Python 3.12 and Node.js), a
 
 ## Dashboard
 
+Assignments and deadlines are available at the first loading stage, before grades and file indexing finish. Navigation remains active throughout background loading.
+
 When opening Blackboard links in your default browser, Chrome, or Edge, WhiteBoard reminds you that the browser needs its own school sign-in. Choose **Open Blackboard sign-in**, sign in there, then return to WhiteBoard and choose **Open page**. If already signed in, choose **Open page** immediately. Your saved username appears in the notice for copying; WhiteBoard does not fill the browser form, read its password, detect login completion, or close its tab. To open subsequent links directly, check **Skip this reminder for 30 minutes** before choosing **Open page**. The timer starts when the page opens in your selected browser and applies only to that browser choice and school account. **Settings → Opening pages → Built-in display** uses WhiteBoard's shared session and opens directly.
 
 WhiteBoard returns to sign-in when Blackboard confirms that your session has expired. While the dashboard is open, it checks the school session once a minute and when you return to the window. Offline copies are exempt; network failures alone do not sign you out.

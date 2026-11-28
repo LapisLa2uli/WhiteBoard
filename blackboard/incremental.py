@@ -254,6 +254,19 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
             iid = item['id']
             record = records.get(iid)
             rev = _revision(item)
+            # Keep failed enrichment visible, but avoid re-requesting the same
+            # unchanged item on every immediate restart. Full refresh bypasses this.
+            retry = record.get('retry_after') if record else None
+            try:
+                deferred = now < datetime.fromisoformat(retry) <= now + timedelta(minutes=30)
+            except (TypeError, ValueError):
+                deferred = False
+            if (compact[cid] and record and rev is not None
+                    and record.get('attempted_revision') == rev and deferred):
+                state = states[cid]
+                state['complete'] = False
+                stats['reused'] += 1
+                continue
             if (compact[cid] and record and rev is not None and record.get('revision') == rev
                     and _fresh(record.get('checked'), now)):
                 stats['reused'] += 1
@@ -291,6 +304,7 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
     for cid, iid in failed:
         state = states[cid]
         state['complete'] = False
+        attempted_revision = state['records'][iid]['revision']
         old = (old_courses.get(cid) or {}).get('records', {}).get(iid)
         if old:
             state['records'][iid] = deepcopy(old)
@@ -300,6 +314,8 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
             state['records'][iid]['checked'] = ''
         else:
             state['records'][iid]['checked'] = ''
+        state['records'][iid]['attempted_revision'] = attempted_revision
+        state['records'][iid]['retry_after'] = (now + timedelta(minutes=30)).isoformat()
     _check(session)
     built = []
     for cid, state in states.items():

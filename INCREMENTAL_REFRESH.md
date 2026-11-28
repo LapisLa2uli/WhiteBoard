@@ -4,6 +4,8 @@ Implemented after the published 0.4.0 release. The release assets have not been 
 
 ## Behavior
 
+- Failed attachment enrichment has a 30-minute retry delay for the same observed revision. Saved files remain visible and the incomplete notice remains accurate. Revision changes and Full refresh bypass the delay; successful verification still follows daily revalidation.
+
 - Normal refresh compares `id,parentId,created,modified,hasChildren` for every visible content item. Successful recursive inventories avoid a redundant second folder traversal. When recursion is unavailable, the crawler walks accessible folders with explicit pagination/completeness checks.
 - Added, changed, moved, or unverifiable items reload details and attachments. Each source item's enriched nodes (including multiple attachments and embedded sibling files) stay together in the cache. Unchanged content and its discovered submission links are reused.
 - A missing item is pruned only after two complete course inventories. Failed/forbidden folders, malformed pages, repeated IDs, pagination cycles, limits, and incomplete pagination never confirm absence. Course-level confirmation deliberately favors retaining stale data over removing files in a partially accessible course.

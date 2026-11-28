@@ -195,7 +195,13 @@ class IncrementalTests(unittest.TestCase):
         self.assertEqual(second.content_nodes[0].to_dict(), first.content_nodes[0].to_dict())
         self.assertFalse(second.completeness['files'])
         s.broken = False
-        third = run(s, second)
+        s.calls.clear()
+        deferred = run(s, second)
+        self.assertEqual(deferred.content_cache['stats']['fetched'], 0)
+        self.assertFalse(any('/attachments' in p for p in s.calls))
+        self.assertFalse(deferred.completeness['files'])
+        self.assertEqual(run(s, second, full=True).content_cache['stats']['fetched'], 1)
+        third = run(s, deferred, now=NOW + timedelta(minutes=30))
         self.assertEqual(third.content_cache['stats']['fetched'], 1)
         self.assertTrue(third.completeness['files'])
 

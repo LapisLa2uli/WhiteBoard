@@ -6,6 +6,17 @@ import server
 
 
 class BrowserOpenTests(unittest.TestCase):
+    def test_indexed_pdf_and_assignment_links_keep_their_exact_destinations(self):
+        from blackboard.models import ContentNode, Snapshot
+        for kind, url in [('file', 'https://school.example/bbcswebdav/pid-123-dt-content-rid-456_1/xid-456_1'),
+                          ('file', 'https://school.example/learn/api/public/v1/courses/_1_1/contents/_2_1/attachments/_3_1/download'),
+                          ('assignment', 'https://school.example/webapps/assignment/uploadAssignment?course_id=_1_1&content_id=_2_1')]:
+            node = ContentNode('n', 'c', title='National Holiday Practice Exercises.pdf', kind=kind, open_url=url)
+            with patch.object(server, 'load_settings', return_value={'base_url':'https://school.example'}), \
+                    patch('present.load_snapshot', return_value=Snapshot(content_nodes=[node])):
+                for body in ({'url':url}, {'id':'n'}):
+                    self.assertEqual(server._launch_target(body)[0], url)
+
     def test_snooze_persists_for_one_profile_and_browser_and_expires_at_30_minutes(self):
         from blackboard import store
         with TemporaryDirectory() as folder, patch.object(store, 'DATA_DIR', Path(folder)), \

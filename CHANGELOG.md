@@ -16,6 +16,7 @@ headings below. Packaging and GitHub Releases copy this text.
 - Refresh reuses unchanged course files and checks for added, edited, moved, and removed content. Settings now includes **Full refresh**, and file details are rechecked daily.
 
 ### Bugfixes
+- Contents opens saved PDF, attachment, and coursework links at their exact destination instead of converting file URLs into Blackboard's home page.
 - Unchanged files with failed attachment checks wait 30 minutes before retrying, avoiding repeated reloads on back-to-back startups. Full refresh retries immediately.
 - Pressing Return or Enter in the login form now submits your credentials, just like clicking **Sign in**.
 - Sign-in shows its progress bar even when a saved dashboard exists, including after session expiry and during school sign-in.

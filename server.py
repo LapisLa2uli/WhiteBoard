@@ -559,6 +559,16 @@ def _launch_target(body: dict) -> tuple[str, str]:
     item_id = str(body.get("id") or "")
     explicit = str(body.get("url") or "")
     title = str(body.get("title") or "")
+    # Indexed resources already carry their exact file/page URL. Running these
+    # through the coursework resolver can replace attachment URLs with /ultra.
+    node = next((n for n in snapshot.content_nodes if
+                 (item_id and n.id == item_id) or (explicit and n.open_url == explicit)), None)
+    if node is not None and node.kind != 'folder' and node.open_url:
+        from blackboard.auth import resolve_url
+        target = resolve_url(base, node.open_url)
+        parsed = urlparse(target)
+        if parsed.scheme in {'https', 'http'} and not parsed.username and not parsed.password:
+            return target, title or node.display_name()
     assignment = snapshot.assignment_by_id(item_id) if item_id else None
     if assignment is None and explicit:
         assignment = next((item for item in snapshot.assignments if item.blackboard_url == explicit), None)

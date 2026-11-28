@@ -1,6 +1,5 @@
 import unittest
-from pathlib import Path
-from tempfile import TemporaryDirectory
+from urllib.parse import urlparse, parse_qs
 from unittest.mock import patch, Mock
 import server
 
@@ -17,35 +16,6 @@ class BrowserOpenTests(unittest.TestCase):
                 for body in ({'url':url}, {'id':'n'}):
                     self.assertEqual(server._launch_target(body)[0], url)
 
-    def test_snooze_persists_for_one_profile_and_browser_and_expires_at_30_minutes(self):
-        from blackboard import store
-        with TemporaryDirectory() as folder, patch.object(store, 'DATA_DIR', Path(folder)), \
-                patch.object(store, 'SETTINGS_PATH', Path(folder) / 'first.json'), \
-                patch.object(server.data, 'SETTINGS_PATH', store.SETTINGS_PATH), \
-                patch.object(server, '_launch_target', return_value=('https://school.example/file', 'File')), \
-                patch.object(server, '_start_browser', return_value=True) as start, \
-                patch('host.open_document'), patch.object(server.time, 'time', return_value=10000) as clock:
-            settings = dict(base_url='https://school.example', page_opener='chrome')
-            store.save_settings(settings)
-            request = dict(browser='chrome', browser_action='page', snooze_notice=True)
-            # Opening sign-in, an ordinary open, and a built-in fallback never snooze.
-            for change, opened in [({'browser_action':'signin'}, True), ({'snooze_notice':False}, True), ({}, False)]:
-                start.return_value = opened
-                server._open_page({**request, **change})
-                self.assertTrue(server._open_page({})['browser_notice'])
-            start.return_value = True
-            self.assertEqual(server._open_page(request)['opened_with'], 'chrome')
-            clock.return_value = 11799
-            self.assertEqual(server._open_page({})['opened_with'], 'chrome')
-            with patch.object(store, 'SETTINGS_PATH', Path(folder) / 'second.json'):
-                store.save_settings(settings)
-                self.assertTrue(server._open_page({})['browser_notice'])
-            store.update_settings(lambda prefs: prefs.update(page_opener='edge'))
-            self.assertTrue(server._open_page({})['browser_notice'])
-            store.update_settings(lambda prefs: prefs.update(page_opener='chrome'))
-            clock.return_value = 11800
-            self.assertTrue(server._open_page({})['browser_notice'])
-
     def open_page(self, settings, target, body=None, opened=True):
         with patch.object(server, 'load_settings', return_value=settings), \
                 patch.object(server, '_launch_target', return_value=(target, 'Essay')), \
@@ -54,41 +24,45 @@ class BrowserOpenTests(unittest.TestCase):
             result = server._open_page(body or {})
             return result, start.call_args_list, builtin.call_args_list
 
-    def test_external_blackboard_link_requires_notice_before_opening(self):
+    def test_external_links_open_through_school_login_without_notice(self):
+        targets = [
+            'https://school.example/webapps/assignment/uploadAssignment?course_id=_1_1&content_id=_2_1',
+            'https://school.example/bbcswebdav/xid-456_1',
+            'https://school.example/file%20name.pdf?name=a%26b&v=1#page=2',
+        ]
         for browser in ('system', 'edge', 'chrome'):
-            settings = dict(base_url='https://school.example', username='student', page_opener=browser)
-            result, calls, builtin = self.open_page(settings, 'https://school.example/work')
-            self.assertTrue(result['browser_notice'])
-            self.assertEqual(result['username'], 'student')
-            self.assertEqual(result['browser'], browser)
-            self.assertEqual(calls, [])
-            self.assertEqual(builtin, [])
+            for target in targets:
+                settings = dict(base_url='https://school.example', page_opener=browser,
+                                browser_notice_until={browser:99999999999})
+                result, calls, builtin = self.open_page(settings, target)
+                self.assertNotIn('browser_notice', result)
+                self.assertEqual(result['url'], target)
+                self.assertEqual(calls[0].args[0], browser)
+                url = urlparse(calls[0].args[1])
+                self.assertEqual(url.path, '/webapps/login/')
+                self.assertEqual(parse_qs(url.query)['new_loc'], [target.removeprefix('https://school.example')])
+                self.assertEqual(builtin, [])
 
-    def test_signin_and_requested_page_open_in_the_same_browser(self):
-        settings = dict(base_url='https://school.example', username='student', page_opener='chrome')
-        result, calls, builtin = self.open_page(settings, 'https://school.example/work',
-                                               dict(browser='chrome', browser_action='signin'))
-        self.assertTrue(result['ok'])
-        self.assertEqual(calls[0].args, ('chrome', 'https://school.example/webapps/login/'))
-        self.assertEqual(builtin, [])
-        result, calls, builtin = self.open_page(settings, 'https://school.example/work',
-                                               dict(browser='chrome', browser_action='page'))
-        self.assertEqual(calls[0].args, ('chrome', 'https://school.example/work'))
-        self.assertEqual(result['opened_with'], 'chrome')
+    def test_fallback_uses_original_destination_not_login_wrapper(self):
+        target = 'https://school.example/bbcswebdav/xid-123_1'
+        result, calls, builtin = self.open_page(dict(base_url='https://school.example',page_opener='edge'), target, opened=False)
+        self.assertTrue(result['fallback'])
+        self.assertEqual(builtin[0].args, (target, 'Essay'))
 
-    def test_failed_external_signin_never_falls_back_to_integrated_login(self):
-        settings = dict(base_url='https://school.example', page_opener='edge')
-        result, calls, builtin = self.open_page(settings, 'https://school.example/work',
-                                               dict(browser='edge', browser_action='signin'), opened=False)
-        self.assertFalse(result['ok'])
-        self.assertEqual(builtin, [])
-
-    def test_changed_browser_requires_new_notice(self):
-        settings = dict(base_url='https://school.example', page_opener='edge')
-        result, calls, _ = self.open_page(settings, 'https://school.example/work',
-                                        dict(browser='chrome', browser_action='page'))
-        self.assertTrue(result['browser_notice'])
-        self.assertEqual(calls, [])
+    def test_return_destination_is_same_origin_and_not_nested(self):
+        for target in (
+            'https://other.example/file', 'http://school.example/file',
+            'https://school.example:444/file', 'https://school.example.attacker.test/file',
+            'https://user:pass@school.example/file', 'javascript:alert(1)',
+            'https://school.example//other.example/file',
+            'https://school.example/%252fother.example/file',
+            'https://school.example/%5cother.example/file',
+            'https://school.example/%0d%0aLocation:other',
+            'https://school.example/webapps/login/?new_loc=%2Fwork',
+        ):
+            self.assertEqual(server._blackboard_login_url('https://school.example', target), target)
+        result = server._blackboard_login_url('https://SCHOOL.example:443/', 'https://school.example/work')
+        self.assertEqual(parse_qs(urlparse(result).query), {'new_loc':['/work']})
 
     def test_builtin_and_other_sites_do_not_show_school_signin(self):
         settings = dict(base_url='https://school.example', page_opener='builtin')

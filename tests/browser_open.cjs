@@ -1,0 +1,21 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const c=vm.createContext({window:{},document:{getElementById:()=>null},location:{hash:''},console,setTimeout,clearTimeout,Date});
+vm.runInContext(fs.readFileSync('static/app.js','utf8').replace(/boot\(\);/,''),c);
+vm.runInContext(`calls=[];toasts=[];showToast=message=>toasts.push(message);api=async(path,body)=>{calls.push({path,body});return {ok:true,opened_with:'chrome'}};`,c);
+(async()=>{
+ await vm.runInContext(`openUrl('https://school.example/file','Practice','pdf')`,c);
+ assert.equal(vm.runInContext('calls.length',c),1);
+ assert.equal(vm.runInContext('calls[0].body.id',c),'pdf');
+ assert.equal(vm.runInContext('calls[0].body.browser_action',c),undefined);
+ assert.equal(vm.runInContext('toasts.length',c),0);
+ vm.runInContext(`api=async()=>({ok:true,fallback:true,message:'Opened in WhiteBoard'})`,c);
+ await vm.runInContext(`openUrl('https://school.example/file')`,c);
+ assert.equal(vm.runInContext('toasts.at(-1)',c),'Opened in WhiteBoard');
+ vm.runInContext(`api=async()=>({ok:false,message:'No page'})`,c);
+ await vm.runInContext(`openUrl('https://school.example/file')`,c);
+ assert.equal(vm.runInContext('toasts.at(-1)',c),'No page');
+ vm.runInContext(`api=async()=>{pollGen++;return {ok:true,fallback:true,message:'Stale'}}`,c);
+ await vm.runInContext(`openUrl('https://school.example/file')`,c);
+ assert.equal(vm.runInContext('toasts.at(-1)',c),'No page');
+ console.log('Browser opening: one-step requests, fallback, errors and stale responses passed.');
+})().catch(error=>{console.error(error);process.exitCode=1});

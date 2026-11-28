@@ -7,13 +7,12 @@ import mimetypes
 import os
 import sys
 import threading
-import time
 import uuid
 import zipfile
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote, urlencode, urlparse, urlunparse
 
 import data
 
@@ -415,45 +414,46 @@ def _open_page(body: dict) -> dict:
         return {"ok": False, "message": "This assignment has no Blackboard page."}
     settings = load_settings()
     choice = _page_opener(settings.get("page_opener"))
+    external_target = _blackboard_login_url(settings.get('base_url') or '', target)
+    return _dispatch_open(choice, target, title, start=_start_browser, builtin=host.open_document,
+                          external_target=external_target)
+
+
+def _blackboard_login_url(base: str, target: str) -> str:
+    """Let Blackboard check its own browser session and resume a local destination."""
     from accounts import school_origin
     try:
-        school = school_origin(settings.get('base_url') or '')
+        school = school_origin(base)
         parsed = urlparse(target)
-        school_link = not parsed.username and not parsed.password and school_origin(f'{parsed.scheme}://{parsed.netloc}') == school
+        if parsed.username or parsed.password or school_origin(f'{parsed.scheme}://{parsed.netloc}') != school:
+            return target
     except ValueError:
-        school_link = False
-    if choice in {'system', 'edge', 'chrome'} and school_link:
-        action = body.get('browser_action')
-        snoozes = settings.get('browser_notice_until', {})
-        until = snoozes.get(choice) if isinstance(snoozes, dict) else None
-        snoozed = isinstance(until, (int, float)) and 0 < until - time.time() <= 1800
-        confirmed = body.get('browser') == choice and action in ('signin', 'page')
-        if not confirmed and not (action is None and snoozed):
-            return {'ok': True, 'browser_notice': True, 'browser': choice,
-                    'school': school, 'username': str(settings.get('username') or ''), 'title': title}
-        if action == 'signin':
-            try:
-                opened = _start_browser(choice, school + '/webapps/login/')
-            except (OSError, RuntimeError):
-                opened = False
-            # A built-in login would not authenticate the external browser.
-            return {'ok': bool(opened), 'message': (
-                'Sign in to Blackboard in that browser. Then return here and choose Open page.' if opened
-                else 'Could not open the selected browser. Open Blackboard there manually, or choose Built-in display in Settings.')}
-        if confirmed and action == 'page' and body.get('snooze_notice') is True:
-            profile = data.SETTINGS_PATH
-            result = _dispatch_open(choice, target, title, start=_start_browser, builtin=host.open_document)
-            if result.get('opened_with') == choice and data.SETTINGS_PATH == profile:
-                update_settings(lambda prefs: prefs.setdefault('browser_notice_until', {}).update({choice: time.time() + 1800}))
-            return result
-    return _dispatch_open(choice, target, title, start=_start_browser, builtin=host.open_document)
+        return target
+    path = parsed.path or '/'
+    decoded = path
+    # Never create a protocol-relative or backslash return destination, even if
+    # the server decodes it more than once. Do not nest existing login links.
+    for _ in range(8):
+        if (not decoded.startswith('/') or decoded.startswith('//') or '\\' in decoded
+                or any(ord(char) < 32 or ord(char) == 127 for char in decoded)):
+            return target
+        next_path = unquote(decoded)
+        if next_path == decoded:
+            break
+        decoded = next_path
+    else:
+        return target
+    if decoded.lower().rstrip('/') == '/webapps/login' or decoded.lower().startswith('/webapps/login/'):
+        return target
+    destination = urlunparse(('', '', path, parsed.params, parsed.query, parsed.fragment))
+    return school + '/webapps/login/?' + urlencode({'new_loc': destination})
 
 
-def _dispatch_open(choice: str, target: str, title: str, *, start, builtin) -> dict:
+def _dispatch_open(choice: str, target: str, title: str, *, start, builtin, external_target=None) -> dict:
     """Open in Chrome or Edge, and use the built-in window when that cannot start."""
     external = choice in {"system", "edge", "chrome"} and target.lower().startswith(("http://", "https://"))
     try:
-        if external and start(choice, target):
+        if external and start(choice, external_target or target):
             return {"ok": True, "url": target, "opened_with": choice}
     except (OSError, RuntimeError):
         pass

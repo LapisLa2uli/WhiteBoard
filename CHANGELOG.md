@@ -7,11 +7,10 @@ headings below. Packaging and GitHub Releases copy this text.
 ## [Unreleased]
 
 ### Added features
+- External Blackboard links check the browser’s school session automatically. Already signed in? The page opens directly. Otherwise, Blackboard continues to the requested page after sign-in, replacing the reminder popup and snooze.
 - Double-click a file in Contents to open it in tree, folder, column, or search views. The Open icon and keyboard Enter remain available.
 - Contents has a Back button that restores the previous folder, view, or search results, including filters and pagination.
 - Grades are grouped by course, with newest deadlines first by default. Reverse deadline order or choose alphabetical order within each course.
-- You can skip the external-browser Blackboard sign-in reminder for 30 minutes when opening a file or assignment.
-- Opening Blackboard in an external browser now shows a sign-in reminder with your saved username. Open Blackboard sign-in, then return to WhiteBoard and choose **Open page**; already signed-in users can open the page directly.
 - Sign-out can keep a local file index for faster next sign-in. After verifying the same school account, WhiteBoard checks for changes and reuses unchanged file details. Clear this option to remove the retained index.
 - Grades can be sorted by name, course, or assignment deadline in either direction. Cards distinguish deadlines from posted dates; missing deadlines stay at the end.
 - Course colors and deadline color codes now have a gradient picker with a live preview, hue/saturation/brightness sliders, and synchronized HEX input.

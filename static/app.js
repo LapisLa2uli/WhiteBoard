@@ -206,6 +206,7 @@ function bindOnce() {
   document.addEventListener("pointerenter", onRipple, true);
   document.addEventListener("scroll", onScrollRipple, true);
   document.addEventListener("click", onClick);
+  document.addEventListener("dblclick", onContentsDoubleClick);
   document.addEventListener("pointerdown", onContentsPointerDown);
   document.addEventListener("pointerdown", onColorPointerDown);
   document.addEventListener("pointermove", onColorPointerMove);
@@ -2052,7 +2053,7 @@ function contentsSearchView(courses, nodes, needle) {
   pages[key] = page;
   const shown = items.slice(page * size, page * size + size);
   const rows = shown.map((item) => {
-    const reveal = item.kind === "folder" ? `data-reveal="${escapeAttr(item.key)}"` : "";
+    const reveal = item.kind === "folder" ? `data-reveal="${escapeAttr(item.key)}"` : 'data-file-activate';
     const selected = item.node && (item.node.kind === "folder" ? folderSelected(item.node) : contentsSelected.has(item.node.id));
     const check = item.node
       ? `<label data-select="${escapeAttr(item.node.id)}"><input type="checkbox" ${selected ? "checked" : ""} /></label>`
@@ -2204,7 +2205,7 @@ function nodeToItem(node) {
 function explorerRow(item, parentKey, showMeta, highlighted) {
   const selected = item.node && !item.isFolder && contentsSelected.has(item.node.id);
   const cls = [highlighted ? "hi" : "", selected ? "selected" : ""].filter(Boolean).join(" ");
-  const open = item.isFolder ? `data-contents-open="${escapeAttr(item.key)}" data-contents-parent="${escapeAttr(parentKey || "")}"` : "";
+  const open = item.isFolder ? `data-contents-open="${escapeAttr(item.key)}" data-contents-parent="${escapeAttr(parentKey || "")}"` : 'data-file-activate';
   const check = item.isCourse
     ? `<span></span>`
     : `<label data-select="${escapeAttr(item.node ? item.node.id : "")}"><input type="checkbox" ${selected ? "checked" : ""} ${item.node ? "" : "disabled"} /></label>`;
@@ -2247,7 +2248,7 @@ function fileRow(node, depth) {
     <span></span>
     <label data-select="${escapeAttr(node.id)}"><input type="checkbox" ${selected ? "checked" : ""} /></label>
     ${fileSvg(node)}
-    <span class="name">${escapeHtml(node.name)}${node.type_label ? `<span class="content-type-label">${escapeHtml(node.type_label)}</span>` : ""}</span>
+    <span class="name" data-file-activate>${escapeHtml(node.name)}${node.type_label ? `<span class="content-type-label">${escapeHtml(node.type_label)}</span>` : ""}</span>
     <span class="muted" title="${escapeAttr(node.size_title || "")}">${escapeHtml(node.size_label)}</span>
     <span class="muted">${escapeHtml(node.date)}</span>
     <button class="text-btn" data-open="${escapeAttr(node.url)}">${openSvg()}</button>
@@ -2454,6 +2455,19 @@ function refreshContentsSelection() {
       ? !hasDownloadSelection()
       : contentsSelected.size === 0;
   });
+}
+
+function activateContentsFile(target) {
+  const row = target.closest('#contents-root .file-row[data-row-id]');
+  if (!row) return;
+  const node = (state.content_nodes || []).find(item => item.id === row.dataset.rowId);
+  if (node && node.kind !== 'folder') openUrl(node.url, node.name, node.id);
+}
+
+function onContentsDoubleClick(event) {
+  if (route !== '/contents' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (!event.target.closest || event.target.closest('button, input, label, a')) return;
+  activateContentsFile(event.target);
 }
 
 function onContentsPointerDown(event) {
@@ -3225,6 +3239,10 @@ let a11yPending = false;
 let activeModal = null;
 let focusBeforeModal = null;
 function enhanceAccessibility() {
+  document.querySelectorAll('[data-file-activate]').forEach(el => {
+    el.setAttribute('role','button'); el.tabIndex=0;
+    el.title='Double-click or press Enter to open';
+  });
   document.querySelectorAll('[data-go]:not(button):not(a), [data-open]:not(button):not(a), [data-enter]:not(button), [data-reveal]:not(button)').forEach(el => {
     el.setAttribute('role','button'); el.tabIndex=0;
   });
@@ -3254,6 +3272,9 @@ function enhanceAccessibility() {
   }
 }
 function onKeyDown(event) {
+  if (route === '/contents' && event.target.hasAttribute('data-file-activate') && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault(); activateContentsFile(event.target); return;
+  }
   if (colorDialog && event.target.id === "color-plane" && ["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)) {
     event.preventDefault();
     const step = event.shiftKey ? 10 : 1;

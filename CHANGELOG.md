@@ -7,6 +7,7 @@ headings below. Packaging and GitHub Releases copy this text.
 ## [Unreleased]
 
 ### Added features
+- Double-click a file in Contents to open it in tree, folder, column, or search views. The Open icon and keyboard Enter remain available.
 - Contents has a Back button that restores the previous folder, view, or search results, including filters and pagination.
 - Grades are grouped by course, with newest deadlines first by default. Reverse deadline order or choose alphabetical order within each course.
 - You can skip the external-browser Blackboard sign-in reminder for 30 minutes when opening a file or assignment.

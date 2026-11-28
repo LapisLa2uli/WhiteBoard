@@ -53,6 +53,8 @@ Grades are grouped by course. **Sort grades by** orders each course’s graded/p
 
 Contents opens each indexed file's original URL, including Blackboard attachment downloads and embedded PDFs.
 
+Double-click a file row to open it, or focus its name and press Enter. The Open icon still works with a single click; checkboxes and drag selection do not open files.
+
 Use **Back** in Contents to undo folder navigation or return from a search result to the previous search and filters. **Up** still goes to the parent folder. History lasts for the current sign-in.
 
 Refresh checks a compact list of course content and reuses saved file details when their revisions match. New or changed items are loaded again; grades, deadlines, and submission status still refresh independently. **Settings → Storage and refresh → Full refresh** rechecks file details immediately. They are also rechecked daily.

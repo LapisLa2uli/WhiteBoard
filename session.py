@@ -183,6 +183,7 @@ class WebSession:
         self.user = {}
         self.on_progress = on_progress
         self.logged_in = False
+        self.password_authenticated = False
         self.auth_expired = False
         self.cancel_event = None
         # Real-account comparison: 24 completed in 45s versus 52s at 12.
@@ -275,6 +276,7 @@ class WebSession:
             if self._me_ok():
                 self._verify_user(username)
                 self.logged_in = True
+                self.password_authenticated = True
                 self._tell("Signed in.", 0.12)
                 return
             notice = self._login_notice()

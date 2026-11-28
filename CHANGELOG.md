@@ -7,6 +7,7 @@ headings below. Packaging and GitHub Releases copy this text.
 ## [Unreleased]
 
 ### Added features
+- Blackboard links can automatically enter your verified credentials in a separate Chrome or Edge browser window. Credentials are protected by your operating system; signing out or disabling automatic browser sign-in removes them. School MFA and other sign-in providers may still need your input.
 - External Blackboard links check the browser’s school session automatically. Already signed in? The page opens directly. Otherwise, Blackboard continues to the requested page after sign-in, replacing the reminder popup and snooze.
 - Double-click a file in Contents to open it in tree, folder, column, or search views. The Open icon and keyboard Enter remain available.
 - Contents has a Back button that restores the previous folder, view, or search results, including filters and pagination.

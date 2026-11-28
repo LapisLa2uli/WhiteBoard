@@ -178,6 +178,7 @@ def load_settings() -> dict:
         "google_sync_enabled": False,
         "ui_font": "system",
         "page_opener": "builtin",
+        "browser_auto_signin": True,
     }
     if not SETTINGS_PATH.exists():
         return dict(defaults)
@@ -218,6 +219,7 @@ def load_settings() -> dict:
         merged["google_sync_enabled"] = bool(merged.get("google_sync_enabled"))
         merged["ui_font"] = _ui_font(merged.get("ui_font"))
         merged["page_opener"] = _page_opener(merged.get("page_opener"))
+        merged["browser_auto_signin"] = merged.get("browser_auto_signin", True) is True
         mode = str(merged.get("contents_view_mode") or "tree")
         merged["contents_view_mode"] = mode if mode in {"tree", "folder", "columns"} else "tree"
         merged["username"] = str(merged.get("username") or "")
@@ -285,6 +287,7 @@ def save_settings(settings: dict) -> None:
         "google_sync_enabled": bool(settings.get("google_sync_enabled")),
         "ui_font": _ui_font(settings.get("ui_font")),
         "page_opener": _page_opener(settings.get("page_opener")),
+        "browser_auto_signin": settings.get("browser_auto_signin", True) is True,
     }
     write_json(SETTINGS_PATH, payload)
 

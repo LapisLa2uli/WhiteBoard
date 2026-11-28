@@ -105,6 +105,10 @@ def start_login(username: str, password: str, base_url: str, interactive=False) 
         from accounts import school_origin
         settings["base_url"] = school_origin(base_url or settings.get("base_url") or "")
         settings["username"] = username.strip()
+        from managed_browser import browser
+        from browser_credentials import forget
+        forget()
+        browser.close()
         _launch("interactive" if interactive else "login", username.strip(), password, settings["base_url"])
         return dict(progress)
 
@@ -144,7 +148,9 @@ def _launch(kind: str, username: str, password: str, base_url: str, *, full=Fals
 
     def work() -> None:
         global _session
+        nonlocal password
         secret = password
+        password = ''
         keep_partial = False
         try:
             _set("Preparing Blackboard…", 0.04)
@@ -159,6 +165,15 @@ def _launch(kind: str, username: str, password: str, base_url: str, *, full=Fals
                     session.login(username, secret)
                 from accounts import activate
                 activate(base_url, session.user, username)
+                _check_cancelled()
+                if kind == 'login' and session.password_authenticated is True and load_settings().get('browser_auto_signin', True):
+                    from browser_credentials import remember
+                    from secure_storage import SecretStorageError
+                    try:
+                        remember(base_url, session.user, username, secret)
+                    except (OSError, SecretStorageError):
+                        _push_log('Automatic browser sign-in could not save credentials. Manual browser sign-in remains available.')
+                secret = ''
             else:
                 session.prepare()
                 session.require_authenticated()
@@ -223,6 +238,13 @@ def _launch(kind: str, username: str, password: str, base_url: str, *, full=Fals
             _set(text, error=text)
         finally:
             secret = ""
+            if kind in {'login', 'interactive'} and _cancel.is_set():
+                from browser_credentials import forget
+                from secure_storage import SecretStorageError
+                try:
+                    forget()
+                except (OSError, SecretStorageError):
+                    _push_log('Could not remove browser credentials. Sign out to retry cleanup.')
             from present import publish_stage
             if not keep_partial or _cancel.is_set():
                 publish_stage(None)

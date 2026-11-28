@@ -261,7 +261,11 @@ def main() -> None:
         raise SystemExit(selftest())
     install_shortcuts()
     set_bridge(handle)
-    open_window(PAGE.as_uri())
+    try:
+        open_window(PAGE.as_uri())
+    finally:
+        from managed_browser import browser
+        browser.close()
 
 
 if __name__ == "__main__":

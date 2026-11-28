@@ -11,6 +11,9 @@ vm.runInContext(`calls=[];toasts=[];showToast=message=>toasts.push(message);api=
  vm.runInContext(`api=async()=>({ok:true,fallback:true,message:'Opened in WhiteBoard'})`,c);
  await vm.runInContext(`openUrl('https://school.example/file')`,c);
  assert.equal(vm.runInContext('toasts.at(-1)',c),'Opened in WhiteBoard');
+ vm.runInContext(`api=async()=>({ok:true,managed:true,message:'Complete school MFA'})`,c);
+ await vm.runInContext(`openUrl('https://school.example/file')`,c);
+ assert.equal(vm.runInContext('toasts.at(-1)',c),'Complete school MFA');
  vm.runInContext(`api=async()=>({ok:false,message:'No page'})`,c);
  await vm.runInContext(`openUrl('https://school.example/file')`,c);
  assert.equal(vm.runInContext('toasts.at(-1)',c),'No page');

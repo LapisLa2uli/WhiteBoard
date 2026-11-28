@@ -382,6 +382,7 @@ def _build_state(snapshot: Snapshot | None = None, *, google_status: str = "", i
         "favorite_courses": list(settings.get("favorite_courses") or []),
         "offline": __import__("accounts").is_offline(),
         "page_opener": str(settings.get("page_opener") or "builtin"),
+        "browser_auto_signin": settings.get("browser_auto_signin", True) is True,
         "hide_calendar_events": bool(settings.get("hide_calendar_events")),
         "contents_view_mode": settings.get("contents_view_mode") or "tree",
         "inactivity": _inactivity_key(settings),

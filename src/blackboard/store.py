@@ -72,6 +72,53 @@ class Store:
         validate_snapshot(self.snapshot.to_dict())
         write_json(SNAPSHOT_PATH, self.snapshot.to_dict())
         remove_json(SNAPSHOT_PATH.with_name("dashboard.json"))
+        remove_json(SNAPSHOT_PATH.with_name('content-checkpoint.json'))
+
+    def save_content_checkpoint(self, previous=None) -> None:
+        """Persist verified courses without replacing grades or failed scopes."""
+        from copy import deepcopy
+        from accounts import school_origin
+        origin = school_origin(load_settings().get('base_url') or '')
+        cache = self.snapshot.content_cache
+        if not self.snapshot.user_id or cache.get('origin') != origin or cache.get('user_id') != self.snapshot.user_id:
+            return
+        prior = previous if previous and previous.user_id == self.snapshot.user_id and previous.content_cache.get('origin') == origin else Snapshot()
+        verified = {cid for cid, value in cache.get('courses', {}).items() if value.get('complete') is True}
+        if not verified:
+            return
+        merged = deepcopy(prior.content_cache or cache)
+        merged['courses'] = deepcopy(prior.content_cache.get('courses', {}))
+        for cid in verified:
+            merged['courses'][cid] = deepcopy(cache['courses'][cid])
+        merged.pop('stats', None)
+        nodes = [n for n in prior.content_nodes if n.course_id not in verified]
+        nodes += [n for n in self.snapshot.content_nodes if n.course_id in verified]
+        courses = {c.id: c for c in prior.courses}
+        courses.update({c.id: c for c in self.snapshot.courses})
+        checkpoint = Snapshot(user_id=self.snapshot.user_id, courses=list(courses.values()),
+                              content_nodes=nodes, content_cache=merged)
+        write_json(SNAPSHOT_PATH.with_name('content-checkpoint.json'), checkpoint.to_dict())
+
+    def apply_content_checkpoint(self, origin, user_id) -> bool:
+        from accounts import school_origin
+        path = SNAPSHOT_PATH.with_name('content-checkpoint.json')
+        if not path.exists() or (SNAPSHOT_PATH.exists() and path.stat().st_mtime_ns <= SNAPSHOT_PATH.stat().st_mtime_ns):
+            return False
+        payload, _ = read_json(path, {}, validate=validate_snapshot)
+        try:
+            saved = Snapshot.from_dict(payload)
+            if not user_id or saved.user_id != user_id or saved.content_cache.get('user_id') != user_id or saved.content_cache.get('origin') != school_origin(origin):
+                return False
+            if self.snapshot.user_id and self.snapshot.user_id != user_id:
+                return False
+            self.snapshot.user_id = user_id
+            self.snapshot.content_nodes = saved.content_nodes
+            self.snapshot.content_cache = saved.content_cache
+            if not self.snapshot.courses:
+                self.snapshot.courses = saved.courses
+            return True
+        except (ValueError, TypeError, AttributeError):
+            return False
 
     def save_crawl_cache(self) -> None:
         """Retain file indexing only; no grades, session cookies or credentials."""
@@ -117,6 +164,7 @@ class Store:
         remove_json(SNAPSHOT_PATH)
         remove_json(SNAPSHOT_PATH.with_name("dashboard.json"))
         remove_json(SNAPSHOT_PATH.with_name("crawl-cache.json"))
+        remove_json(SNAPSHOT_PATH.with_name('content-checkpoint.json'))
 
     def clear_cache(self) -> None:
         self.clear_disk_cache()

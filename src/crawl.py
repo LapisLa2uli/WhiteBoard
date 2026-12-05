@@ -174,6 +174,12 @@ def _launch(kind: str, username: str, password: str, base_url: str, *, full=Fals
             from present import publish_stage
             def staged(snapshot, stage):
                 _check_cancelled()
+                if stage == 'content_checkpoint':
+                    checkpoint = Store()
+                    checkpoint.snapshot = snapshot
+                    with _lock:
+                        _check_cancelled()
+                        checkpoint.save_content_checkpoint(previous.snapshot)
                 if stage == "dashboard":
                     checkpoint = Store()
                     checkpoint.snapshot = snapshot
@@ -187,6 +193,7 @@ def _launch(kind: str, username: str, password: str, base_url: str, *, full=Fals
             previous = Store()
             if not previous.load_cache():
                 previous.load_crawl_cache(session.base_url, str(session.user.get('id') or session.user.get('uuid') or ''))
+            previous.apply_content_checkpoint(session.base_url, str(session.user.get('id') or session.user.get('uuid') or ''))
             snapshot = fetch_snapshot(
                 session,
                 quick=False,
@@ -201,6 +208,9 @@ def _launch(kind: str, username: str, password: str, base_url: str, *, full=Fals
             session.require_authenticated()
             if snapshot.errors:
                 keep_partial = True
+                checkpoint = Store()
+                checkpoint.snapshot = snapshot
+                checkpoint.save_content_checkpoint(previous.snapshot)
                 publish_stage(snapshot)
                 raise SessionError("Refresh is partial. The previous saved copy was preserved; retry to load missing data.")
             store = Store()

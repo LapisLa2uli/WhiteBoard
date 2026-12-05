@@ -24,6 +24,7 @@ Python and JavaScript regression checks. Run them from the repository root with 
 | [test_browser_cleanup.py](test_browser_cleanup.py) | Regression checks for browser cleanup. |
 | [test_browser_open.py](test_browser_open.py) | Regression checks for browser open. |
 | [test_calendar_classification.py](test_calendar_classification.py) | Regression checks for calendar classification. |
+| [test_content_checkpoint.py](test_content_checkpoint.py) | Regression checks for content checkpoint. |
 | [test_downloads.py](test_downloads.py) | Regression checks for downloads. |
 | [test_embedded_content.py](test_embedded_content.py) | Regression checks for embedded content. |
 | [test_file_sizes.py](test_file_sizes.py) | Regression checks for file sizes. |

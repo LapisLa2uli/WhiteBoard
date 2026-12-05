@@ -49,7 +49,7 @@ class StagedLoadingTests(unittest.TestCase):
             finally:
                 present.publish_stage(None)
         result = run(session, on_stage=stage)
-        self.assertEqual(stages, ['file_links', 'file_sizes'])
+        self.assertEqual(stages, ['file_links', 'file_sizes', 'content_checkpoint'])
         self.assertTrue(all(n.size_bytes == 123 for n in result.content_nodes))
 
     def test_checkpoint_survives_restart_without_replacing_complete_cache(self):

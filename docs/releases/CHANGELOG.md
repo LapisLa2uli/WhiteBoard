@@ -23,6 +23,7 @@ headings below. Packaging and GitHub Releases copy this text.
 - Refresh reuses unchanged course files and checks for added, edited, moved, and removed content. Settings now includes **Full refresh**, and file details are rechecked daily.
 
 ### Bugfixes
+- Successfully verified course files survive partial refresh failures and are reused next time, while failed course sections keep their previous saved copies.
 - Fixed Windows native window bindings that produced access-violation diagnostics during startup and document-tab checks. Release checks now reject unexpected native faults.
 - Loading now reduces parallel requests when Blackboard asks it to slow down, including when the first request fails but a retry succeeds.
 - Starting the app with an expired session opens sign-in directly, without briefly showing the saved dashboard.

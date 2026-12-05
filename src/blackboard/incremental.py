@@ -394,12 +394,14 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
         cache['courses'][cid] = {'records': state['records'], 'entries': serialized,
                                   'checked': (old_courses[cid].get('checked') if compact[cid] else now.isoformat()), 'html': include_html,
                                   'legacy_nodes': state['legacy_nodes'], 'legacy_missing': state['legacy_missing'],
-                                  'parser_version': PARSER_VERSION}
+                                  'parser_version': PARSER_VERSION, 'complete': bool(state['complete'])}
         if not state['complete']:
             stats['incomplete_courses'] += 1
     cache['stats'] = stats
     snapshot.content_cache = cache
     snapshot.completeness['files'] = not stats['incomplete_courses']
+    if on_stage:
+        on_stage(snapshot, 'content_checkpoint')
     getattr(session, 'metrics', {}).update({'content_' + k: v for k, v in stats.items()})
     session._tell('Finished checking course content…', .75)
     return [e for _, entries, _ in built for e in entries], [n for _, _, nodes in built for n in nodes]

@@ -68,10 +68,19 @@ def logout(keep_offline=False, keep_crawl_cache=True):
     if keep_crawl_cache:
         from blackboard.store import Store
         saved = Store()
-        if saved.load_cache():
+        saved.load_cache()
+        from blackboard.store import load_settings
+        settings = load_settings()
+        user_id = saved.snapshot.user_id
+        if not user_id:
+            checkpoint, _ = read_json(data.SNAPSHOT_PATH.with_name('content-checkpoint.json'), {})
+            user_id = checkpoint.get('user_id', '')
+        saved.apply_content_checkpoint(settings.get('base_url') or '', user_id)
+        if saved.snapshot.user_id:
             saved.save_crawl_cache()
     else:
         remove_json(data.SNAPSHOT_PATH.with_name('crawl-cache.json'))
+    remove_json(data.SNAPSHOT_PATH.with_name('content-checkpoint.json'))
     if keep_offline:
         record, _ = read_json(data.APP_DIR / 'active.json', {})
         record['offline'] = True

@@ -422,8 +422,11 @@ def _open_page(body: dict) -> dict:
         return {"ok": False, "message": "This assignment has no Blackboard page."}
     settings = load_settings()
     choice = _page_opener(settings.get("page_opener"))
+    regular_profile = choice in {'chrome_regular', 'edge_regular'}
+    if regular_profile:
+        choice = choice.removesuffix('_regular')
     external_target = _blackboard_login_url(settings.get('base_url') or '', target)
-    if choice in {'system', 'chrome', 'edge'} and external_target != target and settings.get('browser_auto_signin', True):
+    if not regular_profile and choice in {'system', 'chrome', 'edge'} and external_target != target and settings.get('browser_auto_signin', True):
         from browser_credentials import read
         from managed_browser import browser
         generation, owner = browser.generation, data.DATA_DIR

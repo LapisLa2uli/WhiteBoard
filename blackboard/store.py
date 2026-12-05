@@ -143,7 +143,7 @@ def _ui_font(value: object) -> str:
     return font if font in _UI_FONTS else "system"
 
 
-_PAGE_OPENERS = {"builtin", "system", "edge", "chrome"}
+_PAGE_OPENERS = {"builtin", "system", "edge", "chrome", "chrome_regular", "edge_regular"}
 
 
 def _page_opener(value: object) -> str:

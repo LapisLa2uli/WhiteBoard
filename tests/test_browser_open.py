@@ -5,6 +5,30 @@ import server
 
 
 class BrowserOpenTests(unittest.TestCase):
+    def test_regular_profile_redirects_before_resource_without_managed_login(self):
+        target = 'https://school.example/webapps/assignment/uploadAssignment?course_id=_1_1&content_id=_2_1#instructions'
+        for choice in ('chrome_regular', 'edge_regular'):
+            settings = dict(base_url='https://school.example', page_opener=choice, browser_auto_signin=True)
+            with patch('browser_credentials.read', side_effect=AssertionError('Must not read credentials')), \
+                    patch('managed_browser.browser.open', side_effect=AssertionError('Must not control regular browser')):
+                result, calls, builtin = self.open_page(settings, target)
+            self.assertEqual(calls[0].args[0], choice.removesuffix('_regular'))
+            opened = urlparse(calls[0].args[1])
+            self.assertEqual(opened.path, '/webapps/login/')
+            self.assertEqual(parse_qs(opened.query)['new_loc'], [target.removeprefix('https://school.example')])
+            self.assertEqual(result['url'], target)
+            self.assertFalse(builtin)
+
+    def test_regular_profile_preference_survives_settings_roundtrip(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from blackboard import store
+        with TemporaryDirectory() as folder, patch.object(store, 'SETTINGS_PATH', Path(folder) / 'settings.json'):
+            for choice in ('chrome_regular', 'edge_regular'):
+                store.save_settings({'page_opener': choice, 'browser_auto_signin': True})
+                self.assertEqual(store.load_settings()['page_opener'], choice)
+                self.assertTrue(store.load_settings()['browser_auto_signin'])
+
     def test_indexed_pdf_and_assignment_links_keep_their_exact_destinations(self):
         from blackboard.models import ContentNode, Snapshot
         for kind, url in [('file', 'https://school.example/bbcswebdav/pid-123-dt-content-rid-456_1/xid-456_1'),

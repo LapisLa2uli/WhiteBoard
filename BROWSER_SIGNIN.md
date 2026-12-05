@@ -1,11 +1,15 @@
 # Automatic browser sign-in
 
-Updated 28 November 2026.
+Updated 5 December 2026.
 
 The optional automatic sign-in setting opens installed Chrome or Edge with a
 separate temporary profile. It does not attach to the user's regular browser,
 install an extension, or transfer WhiteBoard's cookies. The built-in viewer
 continues to share the existing native school session.
+
+## Regular browser profiles
+
+Settings offers explicit **Google Chrome — my regular profile** and **Microsoft Edge — my regular profile** choices. They bypass managed-browser automation and credential retrieval, even when automatic sign-in remains enabled. Each same-school resource is opened through `/webapps/login/?new_loc=...` so Blackboard can authenticate first and resume the original path, query, and fragment. No ordinary-tab monitoring or error interception is claimed; an error after a valid login may still indicate actual permissions or a broken link.
 
 ## Credentials and lifetime
 
@@ -68,3 +72,7 @@ temporary profile. No assignment was submitted or school content changed.
 The Windows browser transport and OS encryption were exercised locally.
 macOS paths and packaging are included; a native macOS end-to-end test remains
 necessary before a release. These changes do not publish or replace installers.
+
+### Regular-profile redirect verification — 5 December 2026
+
+An isolated Chromium context against the configured school confirmed the signed-out login form retains the requested assignment destination, login resumes that assignment with an authenticated identity, and a second visit skips login. This exercises the same URL flow used by the regular-profile choices without inspecting the user’s own Chrome profile. No school content or submissions were changed.

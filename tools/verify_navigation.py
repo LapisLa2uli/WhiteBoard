@@ -1,11 +1,19 @@
-"""Synthetic Edge interaction check; requires Playwright and installed Edge. No school login."""
+"""Synthetic interaction checks; Playwright required. No school login.
+
+Use --browser chromium for Playwright's bundled browser, or chrome/msedge.
+"""
+import argparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+parser = argparse.ArgumentParser()
+parser.add_argument('--browser', choices=['msedge', 'chrome', 'chromium'], default='msedge')
+choice = parser.parse_args().browser
 with sync_playwright() as p:
- b=p.chromium.launch(channel='msedge',headless=True);page=b.new_page()
- page.add_init_script('''window.chrome ||= {};window.calls=[];window.signed=false;
+ b=p.chromium.launch(**({} if choice == 'chromium' else {'channel': choice}),headless=True);page=b.new_page()
+ page.add_init_script(r'''window.chrome ||= {};window.calls=[];window.signed=false;
  const course={id:'c',name:'Math',fill:'#eef',ink:'#227'};
  const assignment={id:'a',assignment_id:'a',course_id:'c',course:'Math',title:'Practice',kind:'assignment',ts:Date.now()/1000+3600,status:'todo',fill:'#eef',ink:'#227',url:'https://school.example/assignment'};
+ assignment.description='Read the handout.\nWrite an explanation.';assignment.details_available=true;assignment.attachments=[{name:'Rubric.pdf',url:'https://school.example/rubric.pdf'}];
  const nodes=[{id:'folder',name:'Exercises',kind:'folder',course_id:'c'},{id:'pdf',parent_id:'folder',course_id:'c',name:'Practice.pdf',kind:'file',extension:'pdf',url:'https://school.example/file',size_label:'2 KB',date:'Today'}];
  const fixture={has_snapshot:true,auth_required:false,assignments:[assignment],calendar:[assignment],home_due:[assignment],home_grades:[],courses:[course],graded:[],pending:[],score_lines:[],course_pages:{},content_nodes:[],revision:1,content_loaded:false,files_indexed:false,partial:true,page_opener:'builtin',base_url:'https://school.example',job:{error:''}};
  window.chrome.webview={addEventListener(_,cb){this.receive=cb},postMessage(raw){const {id,path,body}=JSON.parse(raw);window.calls.push({path,body});let result={};
@@ -28,7 +36,24 @@ with sync_playwright() as p:
   page.wait_for_function('location.hash==='+repr('#'+route))
   assert page.locator('#page-body').inner_text().strip()
  print('All six primary pages navigate while job stays busy',flush=True)
+ page.locator('nav [data-go="/assignments"]').click()
+ page.locator('article.assign[data-go="/assignments/a"]').first.click()
+ page.get_by_text('Read the handout.', exact=False).wait_for()
+ assert 'Read the handout.' in page.locator('#page-body').inner_text()
+ page.locator('[data-open="https://school.example/rubric.pdf"]').click()
+ assert page.evaluate("window.calls.filter(c=>c.path==='/api/open').at(-1).body.url")=='https://school.example/rubric.pdf'
+ page.evaluate('window.calls=[]')
+ print('Assignment instructions and resource opening passed during loading',flush=True)
+ page.locator('nav [data-go="/settings"]').click()
+ page.locator('#page-opener').wait_for()
+ assert page.locator('#page-opener option[value="chrome_regular"]').count()==1
+ assert page.locator('#page-opener option[value="edge_regular"]').count()==1
  page.locator('nav [data-go="/contents"]').click();page.locator('[data-contents-mode=folder]').click()
+ page.locator('#contents-search').fill('Practice.pdf')
+ page.locator('[data-row-id=pdf]').wait_for()
+ assert page.evaluate('state.files_indexed') is False
+ page.locator('#contents-search-clear').click()
+ print('Partial Contents index is searchable before completion',flush=True)
  page.locator('[data-contents-open="course:c"]').first.click();page.locator('[data-contents-open="folder"]').first.click()
  page.locator('#contents-back').click();assert page.locator('[data-contents-open="folder"]').count()>0
  page.locator('[data-contents-open="folder"]').first.click()

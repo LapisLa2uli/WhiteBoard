@@ -79,6 +79,8 @@ const PAGE_OPENERS = [
   ["builtin", "Built-in display"],
   ["edge", "Microsoft Edge"],
   ["chrome", "Google Chrome"],
+  ["chrome_regular", "Google Chrome — my regular profile"],
+  ["edge_regular", "Microsoft Edge — my regular profile"],
 ];
 
 function api(path, body) {
@@ -2591,6 +2593,7 @@ function settingsView() {
         ${PAGE_OPENERS.map(([id, label]) => `<option value="${id}" ${id === (state.page_opener || "builtin") ? "selected" : ""}>${label}</option>`).join("")}
       </select>
       <label class="row"><input id="browser-auto-signin" type="checkbox" ${state.browser_auto_signin !== false ? "checked" : ""} />Automatically sign in to Blackboard in Chrome or Edge</label>
+      <p class="muted">The “my regular profile” choices always use your own browser with Blackboard's login redirect. If signed out, log in there and Blackboard returns to the requested link automatically. These choices do not use stored credentials or monitor browser error pages.</p>
       <p class="muted">Uses a separate WhiteBoard browser profile and the credentials from your last password sign-in. With Default browser selected, this uses Edge on Windows or Chrome on macOS, falling back to the other if needed. MFA and other school sign-in providers may require your input. Built-in display already shares your school session.</p>
       <p class="muted">Turning this off deletes the protected credentials and closes the WhiteBoard browser. To enable it again, turn it on and sign in to WhiteBoard with your password. Signing out or closing WhiteBoard closes this separate browser; save any work there first.</p>
     </div>

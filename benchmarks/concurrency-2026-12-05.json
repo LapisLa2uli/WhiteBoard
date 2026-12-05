@@ -1,0 +1,1108 @@
+{
+  "date": "2026-12-05",
+  "engine": "Windows WebView2",
+  "selected_limits": {
+    "api": 40,
+    "grades": 32,
+    "course_html": 32,
+    "assignments": 32,
+    "file_metadata": 24
+  },
+  "request_trials": {
+    "engine": "Windows WebView2",
+    "http_cache": false,
+    "runs": [
+      {
+        "workload": "content_pages",
+        "limit": 8,
+        "repeat": 1,
+        "seconds": 2.602,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 345.5,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 8
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 8,
+        "repeat": 1,
+        "seconds": 1.347,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 191.6,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 8
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 8,
+        "repeat": 1,
+        "seconds": 1.907,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 224.3,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 8
+      },
+      {
+        "workload": "content_pages",
+        "limit": 16,
+        "repeat": 1,
+        "seconds": 2.083,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 370.4,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 16
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 16,
+        "repeat": 1,
+        "seconds": 0.995,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 259.9,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 16
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 16,
+        "repeat": 1,
+        "seconds": 1.566,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 442.1,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 16
+      },
+      {
+        "workload": "content_pages",
+        "limit": 24,
+        "repeat": 1,
+        "seconds": 2.05,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 474.6,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 24
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 24,
+        "repeat": 1,
+        "seconds": 0.864,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 367.4,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 24
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 24,
+        "repeat": 1,
+        "seconds": 1.282,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 448.5,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 24
+      },
+      {
+        "workload": "content_pages",
+        "limit": 32,
+        "repeat": 1,
+        "seconds": 1.858,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 481.7,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 32
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 32,
+        "repeat": 1,
+        "seconds": 0.855,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 370.3,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 32
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 32,
+        "repeat": 1,
+        "seconds": 1.31,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 636.7,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 32
+      },
+      {
+        "workload": "content_pages",
+        "limit": 40,
+        "repeat": 1,
+        "seconds": 1.783,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 521.3,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 40
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 40,
+        "repeat": 1,
+        "seconds": 0.857,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 419.8,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 40
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 40,
+        "repeat": 1,
+        "seconds": 1.37,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 694.1,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 40
+      },
+      {
+        "workload": "content_pages",
+        "limit": 24,
+        "repeat": 2,
+        "seconds": 1.856,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 475.5,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 24
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 24,
+        "repeat": 2,
+        "seconds": 1.017,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 438.8,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 24
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 24,
+        "repeat": 2,
+        "seconds": 1.504,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 477.1,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 24
+      },
+      {
+        "workload": "content_pages",
+        "limit": 8,
+        "repeat": 2,
+        "seconds": 2.627,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 353.5,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 8
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 8,
+        "repeat": 2,
+        "seconds": 1.595,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 254.3,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 8
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 8,
+        "repeat": 2,
+        "seconds": 2.017,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 219.8,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 8
+      },
+      {
+        "workload": "content_pages",
+        "limit": 40,
+        "repeat": 2,
+        "seconds": 1.776,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 500.7,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 40
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 40,
+        "repeat": 2,
+        "seconds": 0.859,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 369.7,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 40
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 40,
+        "repeat": 2,
+        "seconds": 1.428,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 706.4,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 40
+      },
+      {
+        "workload": "content_pages",
+        "limit": 16,
+        "repeat": 2,
+        "seconds": 2.097,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 364.4,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 16
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 16,
+        "repeat": 2,
+        "seconds": 1.0,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 282.8,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 16
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 16,
+        "repeat": 2,
+        "seconds": 1.459,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 325.9,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 16
+      },
+      {
+        "workload": "content_pages",
+        "limit": 32,
+        "repeat": 2,
+        "seconds": 1.872,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 495.8,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 32
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 32,
+        "repeat": 2,
+        "seconds": 0.882,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 384.3,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 32
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 32,
+        "repeat": 2,
+        "seconds": 1.332,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 594.3,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 32
+      },
+      {
+        "workload": "content_pages",
+        "limit": 32,
+        "repeat": 3,
+        "seconds": 1.862,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 483.8,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 32
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 32,
+        "repeat": 3,
+        "seconds": 0.848,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 382.3,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 32
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 32,
+        "repeat": 3,
+        "seconds": 1.339,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 550.0,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 32
+      },
+      {
+        "workload": "content_pages",
+        "limit": 40,
+        "repeat": 3,
+        "seconds": 1.781,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 598.9,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 40
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 40,
+        "repeat": 3,
+        "seconds": 0.841,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 418.3,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 40
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 40,
+        "repeat": 3,
+        "seconds": 1.421,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 736.9,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 40
+      },
+      {
+        "workload": "content_pages",
+        "limit": 16,
+        "repeat": 3,
+        "seconds": 2.094,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 379.7,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 16
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 16,
+        "repeat": 3,
+        "seconds": 1.011,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 257.3,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 16
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 16,
+        "repeat": 3,
+        "seconds": 1.447,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 315.7,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 16
+      },
+      {
+        "workload": "content_pages",
+        "limit": 8,
+        "repeat": 3,
+        "seconds": 2.625,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 347.2,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 8
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 8,
+        "repeat": 3,
+        "seconds": 1.244,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 195.3,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 8
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 8,
+        "repeat": 3,
+        "seconds": 1.913,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 224.6,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 8
+      },
+      {
+        "workload": "content_pages",
+        "limit": 24,
+        "repeat": 3,
+        "seconds": 1.889,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 485.0,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 24
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 24,
+        "repeat": 3,
+        "seconds": 0.877,
+        "responses": 28,
+        "failures": 0,
+        "statuses": {
+          "200": 28
+        },
+        "p95_ms": 341.3,
+        "requests": 28,
+        "throttled_attempts": 0,
+        "final_limit": 24
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 24,
+        "repeat": 3,
+        "seconds": 1.5,
+        "responses": 48,
+        "failures": 0,
+        "statuses": {
+          "200": 48
+        },
+        "p95_ms": 490.9,
+        "requests": 48,
+        "throttled_attempts": 0,
+        "final_limit": 24
+      }
+    ],
+    "warmup": {
+      "content_pages": {
+        "requested": 48,
+        "usable": 48,
+        "statuses": {
+          "200": 48
+        }
+      },
+      "grade_pages": {
+        "requested": 40,
+        "usable": 28,
+        "statuses": {
+          "200": 28,
+          "500": 12
+        }
+      },
+      "assignment_pages": {
+        "requested": 48,
+        "usable": 48,
+        "statuses": {
+          "200": 48
+        }
+      }
+    },
+    "sample_sizes": {
+      "content_pages": 48,
+      "grade_pages": 28,
+      "assignment_pages": 48
+    },
+    "summary": [
+      {
+        "workload": "content_pages",
+        "limit": 8,
+        "trials": 3,
+        "median_seconds": 2.625,
+        "failures": 0,
+        "throttled_attempts": 0
+      },
+      {
+        "workload": "content_pages",
+        "limit": 16,
+        "trials": 3,
+        "median_seconds": 2.094,
+        "failures": 0,
+        "throttled_attempts": 0
+      },
+      {
+        "workload": "content_pages",
+        "limit": 24,
+        "trials": 3,
+        "median_seconds": 1.889,
+        "failures": 0,
+        "throttled_attempts": 0
+      },
+      {
+        "workload": "content_pages",
+        "limit": 32,
+        "trials": 3,
+        "median_seconds": 1.862,
+        "failures": 0,
+        "throttled_attempts": 0
+      },
+      {
+        "workload": "content_pages",
+        "limit": 40,
+        "trials": 3,
+        "median_seconds": 1.781,
+        "failures": 0,
+        "throttled_attempts": 0
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 8,
+        "trials": 3,
+        "median_seconds": 1.347,
+        "failures": 0,
+        "throttled_attempts": 0
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 16,
+        "trials": 3,
+        "median_seconds": 1.0,
+        "failures": 0,
+        "throttled_attempts": 0
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 24,
+        "trials": 3,
+        "median_seconds": 0.877,
+        "failures": 0,
+        "throttled_attempts": 0
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 32,
+        "trials": 3,
+        "median_seconds": 0.855,
+        "failures": 0,
+        "throttled_attempts": 0
+      },
+      {
+        "workload": "grade_pages",
+        "limit": 40,
+        "trials": 3,
+        "median_seconds": 0.857,
+        "failures": 0,
+        "throttled_attempts": 0
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 8,
+        "trials": 3,
+        "median_seconds": 1.913,
+        "failures": 0,
+        "throttled_attempts": 0
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 16,
+        "trials": 3,
+        "median_seconds": 1.459,
+        "failures": 0,
+        "throttled_attempts": 0
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 24,
+        "trials": 3,
+        "median_seconds": 1.5,
+        "failures": 0,
+        "throttled_attempts": 0
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 32,
+        "trials": 3,
+        "median_seconds": 1.332,
+        "failures": 0,
+        "throttled_attempts": 0
+      },
+      {
+        "workload": "assignment_pages",
+        "limit": 40,
+        "trials": 3,
+        "median_seconds": 1.421,
+        "failures": 0,
+        "throttled_attempts": 0
+      }
+    ]
+  },
+  "pipeline_trials": {
+    "engine": "Windows WebView2",
+    "http_cache": false,
+    "runs": [
+      {
+        "profile": "previous",
+        "repeat": 1,
+        "seconds": 14.494,
+        "stages": {
+          "deadlines": 4.551,
+          "dashboard": 6.762,
+          "file_links": 11.801
+        },
+        "inventory_matches": true,
+        "error_sections": [],
+        "files_indexed": true,
+        "metrics": {
+          "requests": 313,
+          "cache_hits": 0,
+          "batches": 32,
+          "throttled_attempts": 0,
+          "content_reused": 1276,
+          "content_fetched": 0,
+          "content_removed": 0,
+          "content_pending_removal": 0,
+          "content_incomplete_courses": 27
+        },
+        "final_limit": 24
+      },
+      {
+        "profile": "balanced",
+        "repeat": 1,
+        "seconds": 13.576,
+        "stages": {
+          "deadlines": 4.437,
+          "dashboard": 6.044,
+          "file_links": 10.846
+        },
+        "inventory_matches": true,
+        "error_sections": [],
+        "files_indexed": true,
+        "metrics": {
+          "requests": 313,
+          "cache_hits": 0,
+          "batches": 28,
+          "throttled_attempts": 0,
+          "content_reused": 1276,
+          "content_fetched": 0,
+          "content_removed": 0,
+          "content_pending_removal": 0,
+          "content_incomplete_courses": 27
+        },
+        "final_limit": 32
+      },
+      {
+        "profile": "fast",
+        "repeat": 1,
+        "seconds": 13.045,
+        "stages": {
+          "deadlines": 4.42,
+          "dashboard": 6.123,
+          "file_links": 10.756
+        },
+        "inventory_matches": true,
+        "error_sections": [],
+        "files_indexed": true,
+        "metrics": {
+          "requests": 313,
+          "cache_hits": 0,
+          "batches": 25,
+          "throttled_attempts": 0,
+          "content_reused": 1276,
+          "content_fetched": 0,
+          "content_removed": 0,
+          "content_pending_removal": 0,
+          "content_incomplete_courses": 27
+        },
+        "final_limit": 40
+      },
+      {
+        "profile": "fast",
+        "repeat": 2,
+        "seconds": 13.39,
+        "stages": {
+          "deadlines": 4.644,
+          "dashboard": 6.265,
+          "file_links": 11.07
+        },
+        "inventory_matches": true,
+        "error_sections": [],
+        "files_indexed": true,
+        "metrics": {
+          "requests": 313,
+          "cache_hits": 0,
+          "batches": 25,
+          "throttled_attempts": 0,
+          "content_reused": 1276,
+          "content_fetched": 0,
+          "content_removed": 0,
+          "content_pending_removal": 0,
+          "content_incomplete_courses": 27
+        },
+        "final_limit": 40
+      },
+      {
+        "profile": "balanced",
+        "repeat": 2,
+        "seconds": 13.477,
+        "stages": {
+          "deadlines": 4.466,
+          "dashboard": 6.057,
+          "file_links": 10.812
+        },
+        "inventory_matches": true,
+        "error_sections": [],
+        "files_indexed": true,
+        "metrics": {
+          "requests": 313,
+          "cache_hits": 0,
+          "batches": 28,
+          "throttled_attempts": 0,
+          "content_reused": 1276,
+          "content_fetched": 0,
+          "content_removed": 0,
+          "content_pending_removal": 0,
+          "content_incomplete_courses": 27
+        },
+        "final_limit": 32
+      },
+      {
+        "profile": "previous",
+        "repeat": 2,
+        "seconds": 14.234,
+        "stages": {
+          "deadlines": 4.373,
+          "dashboard": 6.563,
+          "file_links": 11.723
+        },
+        "inventory_matches": true,
+        "error_sections": [],
+        "files_indexed": true,
+        "metrics": {
+          "requests": 313,
+          "cache_hits": 0,
+          "batches": 32,
+          "throttled_attempts": 0,
+          "content_reused": 1276,
+          "content_fetched": 0,
+          "content_removed": 0,
+          "content_pending_removal": 0,
+          "content_incomplete_courses": 27
+        },
+        "final_limit": 24
+      },
+      {
+        "profile": "previous",
+        "repeat": 3,
+        "seconds": 14.15,
+        "stages": {
+          "deadlines": 4.204,
+          "dashboard": 6.536,
+          "file_links": 11.524
+        },
+        "inventory_matches": true,
+        "error_sections": [],
+        "files_indexed": true,
+        "metrics": {
+          "requests": 313,
+          "cache_hits": 0,
+          "batches": 32,
+          "throttled_attempts": 0,
+          "content_reused": 1276,
+          "content_fetched": 0,
+          "content_removed": 0,
+          "content_pending_removal": 0,
+          "content_incomplete_courses": 27
+        },
+        "final_limit": 24
+      },
+      {
+        "profile": "balanced",
+        "repeat": 3,
+        "seconds": 13.268,
+        "stages": {
+          "deadlines": 4.423,
+          "dashboard": 6.054,
+          "file_links": 10.83
+        },
+        "inventory_matches": true,
+        "error_sections": [],
+        "files_indexed": true,
+        "metrics": {
+          "requests": 313,
+          "cache_hits": 0,
+          "batches": 28,
+          "throttled_attempts": 0,
+          "content_reused": 1276,
+          "content_fetched": 0,
+          "content_removed": 0,
+          "content_pending_removal": 0,
+          "content_incomplete_courses": 27
+        },
+        "final_limit": 32
+      },
+      {
+        "profile": "fast",
+        "repeat": 3,
+        "seconds": 12.648,
+        "stages": {
+          "deadlines": 4.312,
+          "dashboard": 5.823,
+          "file_links": 10.404
+        },
+        "inventory_matches": true,
+        "error_sections": [],
+        "files_indexed": true,
+        "metrics": {
+          "requests": 313,
+          "cache_hits": 0,
+          "batches": 25,
+          "throttled_attempts": 0,
+          "content_reused": 1276,
+          "content_fetched": 0,
+          "content_removed": 0,
+          "content_pending_removal": 0,
+          "content_incomplete_courses": 27
+        },
+        "final_limit": 40
+      }
+    ],
+    "baseline_counts": {
+      "courses": 42,
+      "assignments": 157,
+      "grades": 140,
+      "deadlines": 730,
+      "content_nodes": 3090,
+      "announcements": 7
+    },
+    "baseline_error_sections": [],
+    "profile_cleanup_pending": true,
+    "pipeline_quick": false
+  },
+  "pipeline_summary": [
+    {
+      "profile": "previous",
+      "trials": 3,
+      "median_seconds": 14.234,
+      "median_dashboard_seconds": 6.563,
+      "inventory_matches": true
+    },
+    {
+      "profile": "balanced",
+      "trials": 3,
+      "median_seconds": 13.477,
+      "median_dashboard_seconds": 6.054,
+      "inventory_matches": true
+    },
+    {
+      "profile": "fast",
+      "trials": 3,
+      "median_seconds": 13.045,
+      "median_dashboard_seconds": 6.123,
+      "inventory_matches": true
+    }
+  ]
+}

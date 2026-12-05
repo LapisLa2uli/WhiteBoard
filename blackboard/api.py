@@ -112,6 +112,12 @@ class SectionError(Exception):
     pass
 
 
+def _request_batch_size(session, setting: str, default: int) -> int:
+    """Honor the measured workload limit and any session-wide backoff."""
+    return max(1, min(40, int(getattr(session, setting, default)),
+                      int(getattr(session, 'concurrency', 40))))
+
+
 def fetch_snapshot(
     session: BlackboardSession,
     *,
@@ -523,7 +529,7 @@ def _fetch_mygrades(session: BlackboardSession, snapshot: Snapshot) -> list[Grad
     grades: list[Grade] = []
     render_later: list[Course] = []
     total = len(courses)
-    batch_size = 8
+    batch_size = _request_batch_size(session, 'grade_batch_size', 8)
     for start in range(0, total, batch_size):
         batch = courses[start : start + batch_size]
         session._tell(
@@ -1877,7 +1883,7 @@ def _check_live_submissions(
         return
     limit = 24 if quick else 60
     pending = pending[:limit]
-    batch_size = 24
+    batch_size = _request_batch_size(session, 'assignment_batch_size', 24)
     by_url: dict[str, bool] = {}
     total = max(len(pending), 1)
     for start in range(0, len(pending), batch_size):
@@ -2497,8 +2503,9 @@ def _merge_parallel_html(
     grouped: dict[str, list[tuple[str, str]]] = {course_id: [] for course_id, _e, _n in built}
     if pages and hasattr(session, "crawl_html_links"):
         total = len(pages)
-        for start in range(0, total, 16):
-            chunk = pages[start : start + 16]
+        batch_size = _request_batch_size(session, 'html_batch_size', 16)
+        for start in range(0, total, batch_size):
+            chunk = pages[start : start + batch_size]
             session._tell(
                 f"Reading course pages {start + 1}–{min(start + len(chunk), total)} of {total}",
                 0.62 + 0.1 * ((start + len(chunk)) / max(total, 1)),
@@ -2525,8 +2532,9 @@ def _json_rows_for(session: BlackboardSession, paths: list[str]) -> list[dict[st
     if not paths:
         return []
     indexed: dict[str, dict[str, Any]] = {}
-    for start in range(0, len(paths), 24):
-        chunk = paths[start : start + 24]
+    batch_size = _request_batch_size(session, 'concurrency', 24)
+    for start in range(0, len(paths), batch_size):
+        chunk = paths[start : start + batch_size]
         try:
             rows = list(session.get_json_many(chunk) or [])
         except Exception:

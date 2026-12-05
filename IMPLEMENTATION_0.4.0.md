@@ -41,6 +41,8 @@ The benchmark checks semantic equality for cached vs uncached presentation, excl
 
 Both returned the same complete inventory (40 courses, 119 assignments, 136 grades, 699 calendar records, 2,906 content nodes). These are individual network runs, not statistically controlled estimates. The chosen default is 24 with backoff to smaller batches on 429/503. Earlier full-crawl baseline was roughly 70–80 seconds.
 
+The above figures describe the original release experiments. The current limits supersede that default: 40 content API requests, 32 course/grade HTML pages and assignment checks, and 24 file-size checks. The repeated December 2026 trials, source-data limitations, and raw aggregate results are documented in [CONCURRENCY_BENCHMARK.md](CONCURRENCY_BENCHMARK.md).
+
 Deadlines and dashboard stages are usable before background indexing finishes. A first-run checkpoint survives restart without replacing a previous complete snapshot; incomplete refreshes preserve the saved complete copy. File and course presentation is requested when those views open. Full indexing remains necessary to verify assignment links/statuses; the UI reports that ongoing work.
 
 ## Verification and release limits

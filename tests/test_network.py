@@ -37,6 +37,14 @@ class NetworkTests(unittest.TestCase):
         self.assertEqual(session.metrics['throttled_attempts'], 2)
         self.assertEqual(session.concurrency, 12)
 
+    def test_workload_limits_respect_backoff_and_legacy_sessions(self):
+        from blackboard.api import _request_batch_size
+        session = WebSession('https://school.example')
+        session.grade_batch_size = 24
+        session.concurrency = 12
+        self.assertEqual(_request_batch_size(session, 'grade_batch_size', 8), 12)
+        self.assertEqual(_request_batch_size(object(), 'grade_batch_size', 8), 8)
+
     def test_throttling_reduces_batch_size_without_skipping_requests(self):
         session = WebSession('https://school.example')
         session.concurrency = 24

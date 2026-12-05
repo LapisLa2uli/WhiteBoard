@@ -190,9 +190,12 @@ class WebSession:
         self.logged_in = False
         self.auth_expired = False
         self.cancel_event = None
-        # Real-account comparison: 24 completed in 45s versus 52s at 12.
-        # Throttling halves this bound, including when a retry succeeds.
-        self.concurrency = 24
+        # Normal-refresh native trials favored 40 API / 32 HTML requests.
+        # See CONCURRENCY_BENCHMARK.md. Throttling halves the shared ceiling.
+        self.concurrency = 40
+        self.grade_batch_size = 32
+        self.html_batch_size = 32
+        self.assignment_batch_size = 32
         self.metadata_concurrency = 24
         self._responses = {}
         self.network_errors = []

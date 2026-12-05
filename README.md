@@ -31,6 +31,8 @@ Accounts keep separate saved data. Use **Account → Sign out** to clear the ses
 
 Run `python tools/test.py` for isolated regressions (Python 3.12 and Node.js), and `python tools/benchmark_loading.py` to compare loading strategies with synthetic data. Build instructions and signing requirements are in [packaging/README.md](packaging/README.md). Implementation results and remaining platform acceptance checks are in [IMPLEMENTATION_0.4.0.md](IMPLEMENTATION_0.4.0.md).
 
+Loading uses up to 40 concurrent content API requests, 32 course/grade HTML pages or assignment checks, and 24 file-size checks. These are separate stages, not additive pools. If Blackboard responds with throttling or temporary unavailability (HTTP 429/503), WhiteBoard lowers the shared limit even when a retry succeeds. Read the measured results and reproduction steps in [CONCURRENCY_BENCHMARK.md](CONCURRENCY_BENCHMARK.md).
+
 ## Dashboard
 
 Assignments and deadlines are available at the first loading stage, before grades and file indexing finish. Navigation remains active throughout background loading. Contents shows the authenticated account’s cached files immediately, then publishes newly discovered links before file-size checks finish. Size labels update in batches without blocking browsing or search.

@@ -28,6 +28,7 @@ def main():
     parser.add_argument('--limits', default='8,16,24,32,40')
     parser.add_argument('--repeats', type=int, default=3)
     parser.add_argument('--pipeline', action='store_true', help='Compare complete incremental refreshes after one full in-memory crawl')
+    parser.add_argument('--evaluation', action='store_true', help='Use only current defaults; round-trip snapshots and probe conditional GET on at most six endpoints')
     parser.add_argument('--output', type=Path, default=ROOT / 'build/concurrency-results.json')
     args = parser.parse_args()
     limits = [int(value) for value in args.limits.split(',')]
@@ -79,6 +80,24 @@ def main():
                     report['baseline_counts'] = {key: len(value) for key, value in expected.items()}
                     report['baseline_error_sections'] = list(baseline.errors)
                     profiles = [('previous', 24, 8, 16, 24), ('balanced', 32, 24, 24, 24), ('fast', 40, 32, 32, 32)]
+                    if args.evaluation:
+                        profiles = [profiles[-1]]
+                        samples = [(url, row) for (url, accept), row in discovery._responses.items()
+                                   if '/contents' in url and accept == 'application/json' and row.get('status') == 200][:6]
+                        report['conditional_get'] = {'sampled': len(samples), 'advertised_validators': 0, 'not_modified': 0, 'returned_body': 0}
+                        for index, (url, row) in enumerate(samples):
+                            validators = row.get('validators') or {}
+                            headers = ({'If-None-Match': validators['etag']} if validators.get('etag') else
+                                       {'If-Modified-Since': validators['modified']} if validators.get('modified') else {})
+                            if not headers:
+                                continue
+                            report['conditional_get']['advertised_validators'] += 1
+                            script = session_module._FETCH_JS.replace('__KEY__', json.dumps('conditional'+str(index))).replace('__URLS__',json.dumps([url])).replace('__LIMIT__','1').replace('__ACCEPT__','"application/json"')
+                            script = script.replace('const headers = { Accept:', 'const headers = {...'+json.dumps(headers)+', Accept:')
+                            rows = discovery._run_batch_script(script, 'conditional'+str(index))
+                            status = rows[0].get('status') if rows else 0
+                            report['conditional_get']['not_modified'] += int(status == 304)
+                            report['conditional_get']['returned_body'] += int(status == 200)
                     for repeat in range(args.repeats):
                         for name, concurrency, grades, html, assignments in (profiles if repeat % 2 == 0 else profiles[::-1]):
                             session = new_session(concurrency)
@@ -99,6 +118,9 @@ def main():
                             print(json.dumps(result), flush=True)
                             if not result['inventory_matches'] or session.metrics.get('throttled_attempts'):
                                 raise RuntimeError('Pipeline trial did not preserve inventory or encountered throttling')
+                            if args.evaluation:
+                                from blackboard.models import Snapshot
+                                baseline = Snapshot.from_dict(json.loads(json.dumps(snapshot.to_dict())))
                     return
                 print('Discovering request samples', flush=True)
                 snapshot = fetch_snapshot(discovery, quick=True, include_files=False)

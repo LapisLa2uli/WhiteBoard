@@ -53,6 +53,7 @@ headings below. Packaging and GitHub Releases copy this text.
 - Calendar items with a submission page are treated as assignments, even when Blackboard labels them as events or their titles mention tests or reviews. Saved entries are corrected from their known submission links and indexed course content.
 
 ### Other changes
+- Settings shows time to deadlines and links, plus request counts, failures and retries by category. Repeated successful responses are reused within a refresh, with a bounded response cache.
 - Updated build tools with published security fixes; installer builds now check dependency advisories and retain an inventory.
 - Downloaded files and ZIPs now retain Internet-origin metadata for Windows and macOS security checks.
 - Large server responses and bursts of app actions now have memory and worker limits, protecting responsiveness under unusually heavy workloads.

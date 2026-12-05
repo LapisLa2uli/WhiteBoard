@@ -49,11 +49,11 @@ _FETCH_JS = r"""
       (window.__wbControllers ||= new Set()).add(controller);
       let timer = setTimeout(() => controller.abort(), 20000);
       const started = performance.now();
-      let requests = 0, throttled = 0, retryAfter = 0;
+      let requests = 0, throttled = 0, retryAfter = 0, retries = 0;
       try {
         let res;
         for (let attempt = 0; attempt < 3; attempt++) {
-          requests++;
+          requests++; if (attempt) retries++;
           res = await fetch(url, { method: "GET", credentials: "include", headers, signal: controller.signal });
           if ([429, 503].includes(res.status)) throttled++;
           if (![429, 503].includes(res.status)) break;
@@ -90,9 +90,11 @@ _FETCH_JS = r"""
         } else if (res.body) {
           await res.body.cancel();
         }
-        found[index] = { url, final_url: res.url, status: res.status, text, requests, throttled, retry_after: [429,503].includes(res.status) ? retryAfter : 0, elapsed_ms: performance.now() - started };
+        found[index] = { url, final_url: res.url, status: res.status, text, requests, throttled, retries,
+          validators: {etag: res.headers.get('etag') || '', modified: res.headers.get('last-modified') || ''},
+          retry_after: [429,503].includes(res.status) ? retryAfter : 0, elapsed_ms: performance.now() - started };
       } catch (err) {
-        found[index] = { url, status: 0, text: "", error: String(err), requests, throttled, elapsed_ms: performance.now() - started };
+        found[index] = { url, status: 0, text: "", error: String(err), requests, throttled, retries, elapsed_ms: performance.now() - started };
       } finally {
         clearTimeout(timer);
         window.__wbControllers.delete(controller);
@@ -118,10 +120,11 @@ _METADATA_JS = r"""
   async function run() {
     while (cursor < urls.length) {
       const index = cursor++, url = urls[index];
+      const started = Date.now();
       const controller = new AbortController();
       (window.__wbControllers ||= new Set()).add(controller);
       let timer = setTimeout(() => controller.abort(), 20000);
-      let requests = 0, throttled = 0, retryAfter = 0;
+      let requests = 0, throttled = 0, retryAfter = 0, retries = 0;
       try {
         if (new URL(url).origin !== location.origin) throw new Error("External file metadata blocked");
         // The Learn attachment API rejects HEAD with a redirect lacking Location.
@@ -132,7 +135,7 @@ _METADATA_JS = r"""
         for (const method of methods) {
           let res;
           for (let attempt = 0; attempt < 3; attempt++) {
-            requests++;
+            requests++; if (attempt) retries++;
             res = await fetch(url, {method, credentials:"same-origin", mode:"same-origin",
               cache:"no-store", headers:method === "GET" ? {Range:"bytes=0-0"} : {},
               signal:controller.signal});
@@ -158,7 +161,7 @@ _METADATA_JS = r"""
           if ([429,503].includes(res.status) || method === "GET" || (res.status === 200 && /^[0-9]+$/.test(headers["content-length"] || ""))
               || [401, 403, 404].includes(res.status)) break;
         }
-        found[index] = {...row, requests, throttled, retry_after: row && [429,503].includes(row.status) ? retryAfter : 0};
+        found[index] = {...row, requests, throttled, retries, elapsed_ms: Date.now() - started, retry_after: row && [429,503].includes(row.status) ? retryAfter : 0};
       } catch (error) {
         found[index] = {url, status:0, requests, throttled};
       } finally {
@@ -248,6 +251,36 @@ class WebSession:
         self.request_warnings = []
         self.failed_file_courses = set()
         self.metrics = {"requests": 0, "cache_hits": 0, "batches": 0}
+        self._seen_requests = set()
+        self._response_bytes = 0
+
+    @staticmethod
+    def request_class(url):
+        path = urlparse(url).path.lower()
+        if re.search(r'/users/me$', path): return 'identity'
+        if 'calendar' in path: return 'deadlines'
+        if 'grade' in path: return 'grades'
+        if 'memberships' in path or path.endswith('/courses'): return 'course_listing'
+        if 'contents' in path:
+            if path.endswith('/contents') or path.endswith('/children'): return 'revision_check'
+            return 'content_detail'
+        if 'assignment' in path or 'assessment' in path: return 'assignment_page'
+        if '/webapps/' in path: return 'course_page'
+        return 'other'
+
+    def _record_requests(self, rows, *, category=None):
+        classes = self.metrics.setdefault('classes', {})
+        for row in rows:
+            name = category or self.request_class(row.get('url', ''))
+            totals = classes.setdefault(name, dict(requests=0, retries=0, failures=0, elapsed_ms=0, repeated_urls=0))
+            count = int(row.get('requests') or 1)
+            totals['requests'] += count
+            totals['retries'] += int(row.get('retries') or 0)
+            totals['failures'] += int(bool(row.get('error')) or not 200 <= int(row.get('status') or 0) < 300)
+            totals['elapsed_ms'] = round(totals['elapsed_ms'] + float(row.get('elapsed_ms') or 0), 2)
+            key = (name, row.get('url'))
+            totals['repeated_urls'] += int(key in self._seen_requests)
+            self._seen_requests.add(key)
 
     def _check_cancelled(self):
         if self.auth_expired:
@@ -456,6 +489,9 @@ class WebSession:
         """Verify identity without interpreting outages or course denial as logout."""
         url = resolve_url(self.base_url, '/learn/api/v1/users/me')
         row = self._fetch_batch([url], 'application/json')[0]
+        self._record_requests([row], category='identity')
+        self.metrics['requests'] += int(row.get('requests') or 1)
+        self.metrics['batches'] += 1
         status = int(row.get('status') or 0)
         if status in (401, 403) or self._login_response(row):
             self.auth_expired = True
@@ -585,6 +621,7 @@ class WebSession:
             count = sum(int(r.get('requests') or 1) for r in rows)
             self.metrics['requests'] += count
             self.metrics['metadata_requests'] = self.metrics.get('metadata_requests', 0) + count
+            self._record_requests(rows, category='unknown_size')
             throttled = sum(int(row.get('throttled') or 0) for row in rows)
             self.metrics['throttled_attempts'] = self.metrics.get('throttled_attempts', 0) + throttled
             if throttled or any(int(row.get('status') or 0) in (429, 503) for row in rows):
@@ -664,12 +701,13 @@ class WebSession:
         self._check_cancelled()
         pending = list(dict.fromkeys(url for url in urls if (url, accept) not in self._responses))
         self.metrics['cache_hits'] += len(urls) - len(pending)
-        found = {}
+        found = {url: self._responses[(url, accept)] for url in urls if (url, accept) in self._responses}
         offset = 0
         while offset < len(pending):
             batch = pending[offset:offset+self.concurrency]
             offset += len(batch)
             rows = self._fetch_batch(batch, accept)
+            self._record_requests(rows)
             if self.logged_in and any(int(row.get('status') or 0) == 401 or self._login_response(row) for row in rows):
                 self.require_authenticated()
             self.metrics['batches'] += 1
@@ -680,7 +718,13 @@ class WebSession:
                 found[row['url']] = row
                 status = int(row.get('status') or 0)
                 if 200 <= status < 300 and not row.get('error') and not re.search(r"/users/me(?:[?]|$)", row["url"]):
+                    # Bound the per-refresh response cache as well as each batch.
+                    size = len(row.get('text') or '') * 2
+                    while self._responses and self._response_bytes + size > 64 * 1024 * 1024:
+                        oldest = next(iter(self._responses))
+                        self._response_bytes -= len(self._responses.pop(oldest).get('text') or '') * 2
                     self._responses[(row['url'], accept)] = row
+                    self._response_bytes += size
                 elif status == 0 or status >= 500 or status == 429:
                     self.request_warnings.append(str(row.get('error') or f'HTTP {status}'))
             if throttled or any(int(r.get('status') or 0) in (429,503) for r in rows):
@@ -715,10 +759,12 @@ class WebSession:
             wait = 0
             for row in rows:
                 url = row['url']
-                counts = totals.setdefault(url, [0, 0])
+                counts = totals.setdefault(url, [0, 0, 0, 0])
                 counts[0] += int(row.get('requests') or 1)
                 counts[1] += int(row.get('throttled') or 0)
-                row.update(requests=counts[0], throttled=counts[1])
+                counts[2] += float(row.get('elapsed_ms') or 0)
+                counts[3] += int(row.get('retries') or 0) + int(attempt > 0)
+                row.update(requests=counts[0], throttled=counts[1], elapsed_ms=counts[2], retries=counts[3])
                 completed[url] = row
                 delay = float(row.get('retry_after') or 0)
                 if row.get('status') in (429,503) and delay > 8:

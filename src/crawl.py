@@ -212,8 +212,8 @@ def _launch(kind: str, username: str, password: str, base_url: str, *, full=Fals
                     previous=previous.snapshot, full=full,
                 )
             _check_cancelled()
-            progress["metrics"] = dict(session.metrics)
             session.require_authenticated()
+            progress["metrics"] = dict(session.metrics)
             if snapshot.errors:
                 keep_partial = True
                 checkpoint = Store()

@@ -51,6 +51,15 @@ def main():
         measure('lean_dashboard',lambda:present.build_state(s,include_content=False,course_id=''))
         present.build_state(include_content=False,course_id='')
         measure('warm_dashboard',lambda:present.build_state(include_content=False,course_id=''))
+        timings=[]
+        for _ in range(5):
+            start=time.perf_counter();present.publish_stage(s);timings.append(time.perf_counter()-start)
+        results['stage_copy']={'median_seconds':round(statistics.median(timings),4)}
+        full=present.build_state(s)
+        content=present.build_state(s,include_content=True,course_id='')
+        results['content_only_payload']={'json_bytes':len(json.dumps({'content_nodes':content['content_nodes']}).encode()),
+                                         'full_state_bytes':len(json.dumps(full).encode())}
+        present.publish_stage(None)
         print(json.dumps(results,indent=2))
 
 

@@ -45,6 +45,7 @@ Python and JavaScript regression checks. Run them from the repository root with 
 | [test_oauth_callback.py](test_oauth_callback.py) | Regression checks for oauth callback. |
 | [test_origin_policy.py](test_origin_policy.py) | Regression checks for origin policy. |
 | [test_persistence.py](test_persistence.py) | Regression checks for persistence. |
+| [test_request_metrics.py](test_request_metrics.py) | Regression checks for request metrics. |
 | [test_resource_paths.py](test_resource_paths.py) | Regression checks for resource paths. |
 | [test_retry_deadlines.py](test_retry_deadlines.py) | Regression checks for retry deadlines. |
 | [test_secrets.py](test_secrets.py) | Regression checks for secrets. |

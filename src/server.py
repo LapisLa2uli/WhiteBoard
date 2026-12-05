@@ -57,6 +57,8 @@ def _state() -> dict:
         "percent": progress.get("percent") or 0,
         "error": progress.get("error") or "",
         "auth_required": bool(progress.get("auth_required")),
+        "timings": progress.get('timings', {}),
+        "metrics": progress.get('metrics', {}),
     }
     return payload
 

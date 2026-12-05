@@ -2618,6 +2618,16 @@ function storageView() {
   </div>`;
 }
 
+function refreshMetricsView() {
+  const job = state.job || {}, times = job.timings || {}, metrics = job.metrics || {};
+  if (!Object.keys(times).length) return '';
+  return `<details class="card"><summary>Last refresh measurements</summary>
+    <p>Deadlines ready: ${times.deadlines ?? '—'} s · Links ready: ${times.file_links ?? '—'} s · Total: ${times.complete ?? times.elapsed ?? '—'} s</p>
+    <p>${metrics.requests || 0} requests · ${metrics.cache_hits || 0} reused responses within this refresh. Request time below is cumulative across parallel requests, not wall-clock loading time.</p>
+    ${Object.entries(metrics.classes || {}).map(([name,row]) => `<p>${escapeHtml(name.replaceAll('_',' '))}: ${row.requests} requests, ${row.retries} retries, ${row.failures} failed, ${row.repeated_urls} repeated, ${(row.elapsed_ms/1000).toFixed(2)} s</p>`).join('')}
+  </details>`;
+}
+
 function settingsView() {
   const colors = state.deadline_colors || {};
   const swatches = Object.entries({ overdue: "Overdue", today: "Due today", soon: "Within 3 days", week: "This week", later: "Later" })
@@ -2690,6 +2700,7 @@ function settingsView() {
     <h3>Storage and refresh</h3><div class="card"><p>Saved data stays on this computer. Sign out to choose whether to keep an offline dashboard and a file index for faster next sign-in. Clear both choices to remove both copies.</p><p class="muted">Refresh loads deadlines first, then grades and files. Unchanged files reuse saved details. Unchanged revisions stay cached across days. Full refresh rechecks all file details. A failed refresh preserves the previous saved copy.</p><button class="outline-btn" id="full-refresh" ${loading ? "disabled" : ""}>Full refresh</button></div>
     <label class="row"><input id="motion-effects" type="checkbox" ${state.motion_effects ? "checked" : ""}/>Enable decorative ripple effects</label>
     ${storageView()}
+    ${refreshMetricsView()}
     ${colorDialog ? colorModal() : ""}
 `;
 }

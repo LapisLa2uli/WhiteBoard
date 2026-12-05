@@ -608,6 +608,19 @@ function onClick(event) {
     return;
   }
   if (source.closest('#google-cancel')) { api('/api/google/cancel', {}).catch(showError); return; }
+  if (source.closest('#inspect-storage')) {
+    api('/api/storage').then(result => { storageInfo = result; paintPage(); }).catch(showError); return;
+  }
+  const clearStorage = source.closest('[data-clear-storage]');
+  if (clearStorage) {
+    storageConfirm = clearStorage.dataset.clearStorage; paintPage(); return;
+  }
+  if (source.closest('#cancel-clear-storage')) { storageConfirm = ''; paintPage(); return; }
+  if (source.closest('#confirm-clear-storage')) {
+    api('/api/storage/clear', {account: storageConfirm}).then(async result => {
+      storageInfo = result; storageConfirm = ''; await loadState(); render();
+    }).catch(showError); return;
+  }
   if ((source.closest("[id]") || source).id === "google-sync") {
     googleAction("/api/google/sync");
     return;
@@ -2581,6 +2594,18 @@ function paintContentsMarquee(x1, y1, x2, y2) {
   box.style.height = `${Math.abs(y2 - y1)}px`;
 }
 
+let storageInfo = null, storageConfirm = '';
+function storageView() {
+  return `<div class="card"><h3>Local account storage</h3>
+    <p>Course caches are readable JSON, including backup copies. Passwords and Google tokens use OS protection. Browser sessions and downloaded files are managed separately; use Sign out to clear the current session.</p>
+    <button class="outline-btn" id="inspect-storage">Inspect storage</button>
+    ${(storageInfo?.profiles || []).map(profile => `<details><summary>${profile.current ? 'Current account' : profile.id === 'signed-out' ? 'Signed-out preferences' : 'Account '+escapeHtml(profile.id.slice(0,8))}</summary>
+      ${profile.categories.map(row => `<p>${escapeHtml(row.label)}: ${(row.bytes / 1024).toFixed(1)} KB · ${row.updated ? 'Updated '+escapeHtml(new Date(row.updated).toLocaleString()) : 'Not stored'}</p>`).join('')}
+      <button class="outline-btn" data-clear-storage="${escapeAttr(profile.id)}" ${loading ? 'disabled' : ''}>Clear cached course data</button></details>`).join('')}
+    ${storageConfirm ? '<div role="alert"><p>Remove this account’s saved courses, grades, offline dashboard and file index, including backups? The next refresh rebuilds them. Preferences, sign-in credentials and files in Downloads remain.</p><button class="fill-btn danger" id="confirm-clear-storage">Confirm clear</button><button class="text-btn" id="cancel-clear-storage">Cancel</button></div>' : ''}
+  </div>`;
+}
+
 function settingsView() {
   const colors = state.deadline_colors || {};
   const swatches = Object.entries({ overdue: "Overdue", today: "Due today", soon: "Within 3 days", week: "This week", later: "Later" })
@@ -2652,6 +2677,7 @@ function settingsView() {
     ${state.courses.some((course) => course.custom) ? '<button class="text-btn" id="reset-course-colors">Reset course colors</button>' : ""}
     <h3>Storage and refresh</h3><div class="card"><p>Saved data stays on this computer. Sign out to choose whether to keep an offline dashboard and a file index for faster next sign-in. Clear both choices to remove both copies.</p><p class="muted">Refresh loads deadlines first, then grades and files. Unchanged files reuse saved details. Unchanged revisions stay cached across days. Full refresh rechecks all file details. A failed refresh preserves the previous saved copy.</p><button class="outline-btn" id="full-refresh" ${loading ? "disabled" : ""}>Full refresh</button></div>
     <label class="row"><input id="motion-effects" type="checkbox" ${state.motion_effects ? "checked" : ""}/>Enable decorative ripple effects</label>
+    ${storageView()}
     ${colorDialog ? colorModal() : ""}
 `;
 }

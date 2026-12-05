@@ -49,6 +49,7 @@ Python and JavaScript regression checks. Run them from the repository root with 
 | [test_secrets.py](test_secrets.py) | Regression checks for secrets. |
 | [test_session_expiry.py](test_session_expiry.py) | Regression checks for session expiry. |
 | [test_staged_loading.py](test_staged_loading.py) | Regression checks for staged loading. |
+| [test_storage_controls.py](test_storage_controls.py) | Regression checks for storage controls. |
 | [test_trust.py](test_trust.py) | Regression checks for trust. |
 | [test_win32_signatures.py](test_win32_signatures.py) | Regression checks for win32 signatures. |
 | [test_windows_bridge.py](test_windows_bridge.py) | Regression checks for windows bridge. |

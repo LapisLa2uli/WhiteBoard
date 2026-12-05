@@ -21,4 +21,5 @@ Current Python application source. Start it from the repository root with `pytho
 | [server.py](server.py) | Handles UI bridge requests for accounts, course data, settings, files, and jobs. |
 | [session.py](session.py) | Runs authenticated browser requests with batching, cancellation, and throttling control. |
 | [shortcuts.py](shortcuts.py) | Creates operating-system launch shortcuts for the application. |
+| [storage_controls.py](storage_controls.py) | Inspects account storage and clears only scoped course caches and backups. |
 | [version.py](version.py) | Defines the application version and reads packaged build metadata. |

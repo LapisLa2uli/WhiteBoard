@@ -1146,6 +1146,19 @@ def handle(path: str, body: dict | None = None) -> dict:
             raise ValueError('Invalid item selection.')
     if route == "/api/session":
         return _session_status()
+    if route == '/api/storage':
+        from storage_controls import storage_summary
+        return storage_summary()
+    if route == '/api/storage/clear':
+        import crawl
+        from storage_controls import clear_course_data
+        with crawl._lock:
+            if crawl.progress.get('busy') or _google.get('busy') or not _download_lock.acquire(blocking=False):
+                raise RuntimeError('Wait for refresh, Google sign-in/sync, and downloads to finish before clearing saved data.')
+            try:
+                return clear_course_data(str(payload.get('account') or ''))
+            finally:
+                _download_lock.release()
     if route == "/api/download/cancel":
         _download_cancel.set()
         return {"ok": True}

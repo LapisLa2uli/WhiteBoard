@@ -2,7 +2,7 @@
 
 WhiteBoard is a personal desktop dashboard for your own Blackboard account. It opens in its own window, signs in to Blackboard, and shows courses, assignments, grades, the calendar, and course files.
 
-The current app is the repository root. The previous Flet app is archived in [`archive/original`](archive/original).
+The current application source is in [`src/`](src/INDEX.md). Run commands below from the repository root. The [directory index](INDEX.md) describes the project, and [docs/](docs/INDEX.md) groups architecture, guides, development notes, research, and release records. The previous Flet app is archived in [`archive/original`](archive/original).
 
 Sign in with your school URL, username, and password. The app is for your own account only. Follow your school's rules for automated access. Course materials stay on Blackboard; do not republish them.
 ## Run it
@@ -10,7 +10,7 @@ Sign in with your school URL, username, and password. The app is for your own ac
 You need Windows and Python 3.10 or newer. WebView2, which ships with Microsoft Edge, is used for the window and for Blackboard. No extra packages are required.
 
 ```
-python run.py
+python src/run.py
 ```
 
 That opens the WhiteBoard window and creates a Desktop shortcut and a Start menu entry named **WhiteBoard**, so Windows Search can find it.
@@ -29,9 +29,9 @@ Accounts keep separate saved data. Use **Account → Sign out** to clear the ses
 
 ## Development and release checks
 
-Run `python tools/test.py` for isolated regressions (Python 3.12 and Node.js), and `python tools/benchmark_loading.py` to compare loading strategies with synthetic data. Build instructions and signing requirements are in [packaging/README.md](packaging/README.md). Implementation results and remaining platform acceptance checks are in [IMPLEMENTATION_0.4.0.md](IMPLEMENTATION_0.4.0.md).
+Run `python tools/test.py` for isolated regressions (Python 3.12 and Node.js), and `python tools/benchmark_loading.py` to compare loading strategies with synthetic data. Build instructions and signing requirements are in [packaging/README.md](packaging/README.md). Implementation results and remaining platform acceptance checks are in [release implementation record](docs/releases/implementation-0.4.0.md).
 
-Loading uses up to 40 concurrent content API requests, 32 course/grade HTML pages or assignment checks, and 24 file-size checks. These are separate stages, not additive pools. If Blackboard responds with throttling or temporary unavailability (HTTP 429/503), WhiteBoard lowers the shared limit even when a retry succeeds. Read the measured results and reproduction steps in [CONCURRENCY_BENCHMARK.md](CONCURRENCY_BENCHMARK.md).
+Loading uses up to 40 concurrent content API requests, 32 course/grade HTML pages or assignment checks, and 24 file-size checks. These are separate stages, not additive pools. If Blackboard responds with throttling or temporary unavailability (HTTP 429/503), WhiteBoard lowers the shared limit even when a retry succeeds. Read the measured results and reproduction steps in [concurrency benchmark](docs/research/concurrency-benchmark.md).
 
 ## Dashboard
 
@@ -39,7 +39,7 @@ Assignments and deadlines are available at the first loading stage, before grade
 
 **Settings → Opening pages** defaults to **Automatic (Chrome first)**. WhiteBoard opens your regular Chrome browser if available, then tries Edge on Windows or Safari on macOS, and finally its built-in viewer if the external browsers cannot open the page. You can also choose **Built-in display** directly. Previous browser-specific preferences migrate to Automatic; an explicit Built-in preference is retained.
 
-Blackboard links go through the school's login redirect, preserving the requested destination. An existing browser session opens the page directly; otherwise sign in and Blackboard continues to that page. Built-in tabs use WhiteBoard's shared session. WhiteBoard does not inspect your regular browser tabs or enter passwords into them. The separate Chrome/Edge profiles and their automatic credential-entry option have been removed. More details are in [BROWSER_SIGNIN.md](BROWSER_SIGNIN.md).
+Blackboard links go through the school's login redirect, preserving the requested destination. An existing browser session opens the page directly; otherwise sign in and Blackboard continues to that page. Built-in tabs use WhiteBoard's shared session. WhiteBoard does not inspect your regular browser tabs or enter passwords into them. The separate Chrome/Edge profiles and their automatic credential-entry option have been removed. More details are in [browser sign-in guide](docs/guides/browser-signin.md).
 
 WhiteBoard checks your saved school session before showing the dashboard at startup. An expired session opens sign-in directly, without flashing the saved dashboard. While the dashboard is open, it checks the school session once a minute and when you return to the window. Offline copies are exempt; network failures alone do not sign you out.
 
@@ -73,7 +73,7 @@ Refresh checks a compact list of course content and reuses saved file details wh
 
 Sign-out defaults to **Keep file index for faster next sign-in**. This retains file names, course-page content, links, sizes, and revision records in an account-scoped `crawl-cache.json` on this computer. It contains no saved grades, cookies, or login credentials, and the app only uses it after verifying the same school and user. It is separate from an offline dashboard and is not displayed while signed out. Clear both sign-out options to remove the saved dashboard and file index, including backups. Unchanged revisions remain reusable after any number of days. Full refresh rechecks all details; missing revision information and failed checks still require retries.
 
-Files missing from two complete course checks are removed locally. Inaccessible or failed listings preserve saved files and show a notice in Contents. This detects content no longer visible to your account; it cannot distinguish deletion from changed permissions. See [incremental refresh implementation and tests](INCREMENTAL_REFRESH.md).
+Files missing from two complete course checks are removed locally. Inaccessible or failed listings preserve saved files and show a notice in Contents. This detects content no longer visible to your account; it cannot distinguish deletion from changed permissions. See [incremental refresh implementation and tests](docs/architecture/incremental-refresh.md).
 
 Contents also checks missing file sizes without reading file bodies. The first size check for a large account takes extra time; subsequent refreshes reuse those sizes. Hover over a displayed size for the exact byte count. A dash means Blackboard did not provide a verifiable size.
 

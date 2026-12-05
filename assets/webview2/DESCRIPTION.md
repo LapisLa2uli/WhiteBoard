@@ -1,0 +1,5 @@
+# assets/webview2 description
+
+Vendored WebView2 loader and its upstream license, notice, and usage information.
+
+These guides describe maintained Git files. Generated builds, environments, caches, private credentials, and opaque design-bundle internals are excluded. See [repository layout](../../docs/development/repository-layout.md) for maintenance instructions.

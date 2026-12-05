@@ -8,7 +8,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix='whiteboard-tests-') as directory:
     environment = dict(os.environ, WHITEBOARD_DATA_DIR=directory)
+    environment["PYTHONPATH"] = os.pathsep.join(filter(None, (str(ROOT / "src"), environment.get("PYTHONPATH"))))
     for command in (
+        [sys.executable, 'tools/update_directory_docs.py', '--check'],
         [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v'],
         ['node', '--check', 'static/app.js'],
         ['node', '--check', 'static/tabs.js'],

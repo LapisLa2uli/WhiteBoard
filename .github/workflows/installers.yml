@@ -63,6 +63,8 @@ jobs:
         run: ./packaging/build_windows.ps1 -Python python
       - name: Verify Keychain on macOS
         if: matrix.platform == 'macos'
+        env:
+          PYTHONPATH: src
         run: python -m unittest discover -s tests -p test_secrets.py -v
       - name: Build and smoke-test Apple silicon
         if: matrix.platform == 'macos'
@@ -73,7 +75,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $version = (python -c "from version import APP_VERSION; print(APP_VERSION)").Trim()
+          $version = (python -c "from src.version import APP_VERSION; print(APP_VERSION)").Trim()
           $setup = Join-Path $PWD "dist/WhiteBoard-$version-Setup.exe"
           $installed = Join-Path $env:RUNNER_TEMP 'WhiteBoard acceptance'
           $env:WHITEBOARD_DATA_DIR = Join-Path $env:RUNNER_TEMP 'whiteboard-acceptance-profile'
@@ -96,7 +98,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          version="$(python -c 'from version import APP_VERSION; print(APP_VERSION)')"
+          version="$(python -c 'from src.version import APP_VERSION; print(APP_VERSION)')"
           dmg="$PWD/dist/WhiteBoard-$version-AppleSilicon.dmg"
           work="$(mktemp -d)"
           trap 'hdiutil detach "$work/mount" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
@@ -115,7 +117,7 @@ jobs:
           import hashlib, json, os, shutil, sys
           from pathlib import Path
           sys.path.insert(0, str(Path.cwd()))
-          from version import APP_VERSION
+          from src.version import APP_VERSION
           platform = os.environ['PLATFORM']
           filename = f'WhiteBoard-{APP_VERSION}-' + ('Setup.exe' if platform == 'windows' else 'AppleSilicon.dmg')
           target = Path('release-artifacts')

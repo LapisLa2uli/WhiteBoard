@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, patch
 
 class MacLogoutTests(unittest.TestCase):
     def test_logout_waits_for_all_website_data_to_be_removed(self):
-        tree = ast.parse(Path('host/_macos.py').read_text(encoding='utf-8'))
+        tree = ast.parse(Path('src/host/_macos.py').read_text(encoding='utf-8'))
         fn = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'clear_cookies')
         store = MagicMock()
         called = threading.Event()

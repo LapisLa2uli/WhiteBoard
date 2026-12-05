@@ -12,7 +12,7 @@ RELEASE="${WHITEBOARD_RELEASE:-0}"
 SIGN_ID="${SIGN_ID:--}"
 export SIGN_ID
 "$PYTHON" packaging/check_environment.py macos
-VERSION="$("$PYTHON" -c 'from version import APP_VERSION; print(APP_VERSION)')"
+VERSION="$("$PYTHON" -c 'from src.version import APP_VERSION; print(APP_VERSION)')"
 PREPARE_ARGS=(macos)
 if [[ "$RELEASE" == 1 ]]; then
   [[ "$SIGN_ID" == "Developer ID Application:"* ]] || { echo "Set SIGN_ID to a Developer ID Application identity" >&2; exit 1; }

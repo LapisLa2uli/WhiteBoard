@@ -6,7 +6,8 @@ import os
 import sys
 
 ROOT = Path(SPECPATH).resolve().parent
-sys.path.insert(0, str(ROOT))
+SOURCE = ROOT / "src"
+sys.path.insert(0, str(SOURCE))
 from version import APP_VERSION
 from PyInstaller.utils.win32.versioninfo import VSVersionInfo, FixedFileInfo, StringFileInfo, StringTable, StringStruct, VarFileInfo, VarStruct
 numeric_version = tuple(int(part) for part in APP_VERSION.split('.')) + (0,)
@@ -53,8 +54,8 @@ hiddenimports = [
 ]
 
 a = Analysis(
-    [str(ROOT / "run.py")],
-    pathex=[str(ROOT)],
+    [str(SOURCE / "run.py")],
+    pathex=[str(SOURCE)],
     binaries=[],
     datas=datas,
     hiddenimports=hiddenimports,

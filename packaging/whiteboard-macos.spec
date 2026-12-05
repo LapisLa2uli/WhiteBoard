@@ -16,7 +16,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(SPECPATH).resolve().parent
-sys.path.insert(0, str(ROOT))
+SOURCE = ROOT / "src"
+sys.path.insert(0, str(SOURCE))
 from version import APP_VERSION
 
 # The build script generates a real .icns from assets/logo-macOS.png before
@@ -78,8 +79,8 @@ hiddenimports = [
 ]
 
 a = Analysis(
-    [str(ROOT / "run.py")],
-    pathex=[str(ROOT)],
+    [str(SOURCE / "run.py")],
+    pathex=[str(SOURCE)],
     binaries=[],
     datas=datas,
     hiddenimports=hiddenimports,

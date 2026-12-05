@@ -7,12 +7,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 from version import APP_VERSION
 
 
 def prepare(target, release=False):
-    notes = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
+    notes = (ROOT / 'docs/releases/CHANGELOG.md').read_text(encoding='utf-8')
     marker = f'## [{APP_VERSION}]'
     if marker not in notes:
         raise SystemExit('Current version is missing from CHANGELOG.md')

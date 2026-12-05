@@ -1,7 +1,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
-const source = fs.readFileSync('session.py', 'utf8').match(/_METADATA_JS = r"""([\s\S]*?)"""/)[1];
+const source = fs.readFileSync('src/session.py', 'utf8').match(/_METADATA_JS = r"""([\s\S]*?)"""/)[1];
 
 (async () => {
   const calls = [];

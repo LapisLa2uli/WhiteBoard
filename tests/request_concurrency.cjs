@@ -1,6 +1,6 @@
 const assert = require('assert'), fs = require('fs'), vm = require('vm');
 const {performance} = require('perf_hooks');
-const source = fs.readFileSync('session.py','utf8').match(/_FETCH_JS = r"""([\s\S]*?)"""/)[1];
+const source = fs.readFileSync('src/session.py','utf8').match(/_FETCH_JS = r"""([\s\S]*?)"""/)[1];
 (async () => {
   let active = 0, peak = 0;
   const attempts = new Map();

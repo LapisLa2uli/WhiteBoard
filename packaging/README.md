@@ -1,6 +1,6 @@
 # Building WhiteBoard 0.4.0
 
-Build natively on Windows x64 and Apple silicon macOS from the same clean commit. Runtime source lives at the repository root; `archive/original` is historical. Release builds are gated, but passing a build does not replace installer acceptance testing.
+Build natively on Windows x64 and Apple silicon macOS from the same clean commit. Runtime source lives in `src/`; `archive/original` is historical. Release builds are gated, but passing a build does not replace installer acceptance testing.
 
 Use a clean Python 3.12 environment (Windows validation used 3.12.14):
 

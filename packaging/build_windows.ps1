@@ -43,7 +43,7 @@ Invoke-Checked $Python @("packaging/check_environment.py", "windows")
 $prepare = @("packaging/prepare.py", "windows")
 if ($Release) { $prepare += "--release" }
 Invoke-Checked $Python $prepare
-$version = (& $Python -c "from version import APP_VERSION; print(APP_VERSION)").Trim()
+$version = (& $Python -c "from src.version import APP_VERSION; print(APP_VERSION)").Trim()
 $env:WHITEBOARD_BUILD_INFO = Join-Path $Root "build\windows\build-info.json"
 $env:PYINSTALLER_CONFIG_DIR = Join-Path $Root "build\pyinstaller-cache"
 Invoke-Checked $Python @("-m", "PyInstaller", "--noconfirm", "--clean", "--distpath", "dist", "--workpath", "build/windows", "packaging/whiteboard.spec")

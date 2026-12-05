@@ -41,5 +41,6 @@ Python and JavaScript regression checks. Run them from the repository root with 
 | [test_session_expiry.py](test_session_expiry.py) | Regression checks for session expiry. |
 | [test_staged_loading.py](test_staged_loading.py) | Regression checks for staged loading. |
 | [test_trust.py](test_trust.py) | Regression checks for trust. |
+| [test_win32_signatures.py](test_win32_signatures.py) | Regression checks for win32 signatures. |
 | [test_windows_bridge.py](test_windows_bridge.py) | Regression checks for windows bridge. |
 | [ui_state.cjs](ui_state.cjs) | Regression checks for ui state. |

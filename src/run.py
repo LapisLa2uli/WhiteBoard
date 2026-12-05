@@ -161,9 +161,6 @@ def selftest() -> int:
     which silently turns any such test into "the app started" and nothing more.
     """
     import threading
-    import faulthandler
-    if sys.stderr is not None:
-        faulthandler.enable()
 
     if sys.platform == "win32":
         from host.windows_smoke import run
@@ -258,7 +255,18 @@ def selftest() -> int:
 
 def main() -> None:
     if "--selftest" in sys.argv:
-        raise SystemExit(selftest())
+        import faulthandler
+        # Windowed packages have no stderr. Keep native diagnostics and fail
+        # acceptance even when ctypes/Windows recovers and execution continues.
+        path = data.APP_DIR / 'native-selftest-faults.log'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open('w', encoding='utf-8') as faults:
+            faulthandler.enable(file=faults)
+            try:
+                result = selftest()
+            finally:
+                faulthandler.disable()
+        raise SystemExit(result or int(path.stat().st_size > 0))
     from browser_credentials import remove_legacy_credentials
     remove_legacy_credentials()
     install_shortcuts()

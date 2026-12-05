@@ -157,6 +157,40 @@ shell32.ExtractIconExW.restype = wt.UINT
 shell32.SetCurrentProcessExplicitAppUserModelID.argtypes = [wt.LPCWSTR]
 shell32.SetCurrentProcessExplicitAppUserModelID.restype = HRESULT
 
+# ctypes defaults to a 32-bit int return value. Declare every Win32 call,
+# especially handle/pointer returns, before any windows are created.
+_WIN32_SIGNATURES = {
+    'CreateWindowExW': (wt.HWND, [wt.DWORD, wt.LPCWSTR, wt.LPCWSTR, wt.DWORD, c_int, c_int, c_int, c_int, wt.HWND, wt.HMENU, wt.HINSTANCE, c_void_p]),
+    'RegisterClassW': (wt.ATOM, [POINTER(WNDCLASSW)]),
+    'LoadCursorW': (wt.HANDLE, [wt.HINSTANCE, c_void_p]),
+    'LoadImageW': (wt.HANDLE, [wt.HINSTANCE, wt.LPCWSTR, wt.UINT, c_int, c_int, wt.UINT]),
+    'DestroyWindow': (wt.BOOL, [wt.HWND]),
+    'DispatchMessageW': (LRESULT, [POINTER(MSG)]),
+    'TranslateMessage': (wt.BOOL, [POINTER(MSG)]),
+    'GetClientRect': (wt.BOOL, [wt.HWND, POINTER(RECT)]),
+    'SendMessageW': (LRESULT, [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]),
+    'PostMessageW': (wt.BOOL, [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]),
+    'PostQuitMessage': (None, [c_int]),
+    'SetClassLongPtrW': (c_ssize_t, [wt.HWND, c_int, c_ssize_t]),
+    'SetForegroundWindow': (wt.BOOL, [wt.HWND]),
+    'SetWindowPos': (wt.BOOL, [wt.HWND, wt.HWND, c_int, c_int, c_int, c_int, wt.UINT]),
+    'SetWindowTextW': (wt.BOOL, [wt.HWND, wt.LPCWSTR]),
+    'ShowWindow': (wt.BOOL, [wt.HWND, c_int]),
+    'UpdateWindow': (wt.BOOL, [wt.HWND]),
+    'MessageBoxW': (c_int, [wt.HWND, wt.LPCWSTR, wt.LPCWSTR, wt.UINT]),
+}
+for _name, (_result, _arguments) in _WIN32_SIGNATURES.items():
+    getattr(user32, _name).restype = _result
+    getattr(user32, _name).argtypes = _arguments
+kernel32.GetModuleHandleW.argtypes = [wt.LPCWSTR]
+kernel32.GetModuleHandleW.restype = wt.HMODULE
+gdi32.GetStockObject.argtypes = [c_int]
+gdi32.GetStockObject.restype = wt.HANDLE
+ole32.CoInitializeEx.argtypes = [c_void_p, wt.DWORD]
+ole32.CoInitializeEx.restype = HRESULT
+ole32.CoUninitialize.argtypes = []
+ole32.CoUninitialize.restype = None
+
 
 class HandlerVtbl(Structure):
     _fields_ = [
@@ -1239,7 +1273,12 @@ def open_window(url: str) -> None:
         _state["hwnd"] = hwnd
         _create_webview()
         msg = MSG()
-        while user32.GetMessageW(byref(msg), None, 0, 0) != 0:
+        while True:
+            result = user32.GetMessageW(byref(msg), None, 0, 0)
+            if result == 0:
+                break
+            if result == -1:
+                raise OSError('The Windows message loop failed.')
             user32.TranslateMessage(byref(msg))
             user32.DispatchMessageW(byref(msg))
             if _state.get("ui_pending"):

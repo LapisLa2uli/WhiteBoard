@@ -11,7 +11,7 @@ let feedback = null;
 let viewer = null;
 let logoutDialog = false;
 let calendarMode = "list";
-let calendarDays = 7;
+let calendarTimeframe = "week";
 let calendarDay = "";
 let calendarReturn = null;
 let calendarAnchor = startOfDay(new Date());
@@ -283,8 +283,8 @@ function onClick(event) {
   if (source.closest("#logout-cancel")) { logoutDialog=false;paintPage();return; }
   if (source.closest("#logout-confirm")) { finishSignOut(document.getElementById("keep-offline").checked, document.getElementById("keep-crawl-cache").checked);return; }
   const moreDay = source.closest("[data-cal-day]");
-  if (moreDay) { calendarReturn = {mode:calendarMode,anchor:calendarAnchor,scroll:document.getElementById("page-body").scrollTop}; calendarDay=moreDay.dataset.calDay; paintCalendarRoot(); return; }
-  if (source.closest("#cal-day-back")) { calendarDay=""; calendarMode=calendarReturn.mode; calendarAnchor=calendarReturn.anchor; paintCalendarRoot(); document.getElementById("page-body").scrollTop=calendarReturn.scroll; return; }
+  if (moreDay) { calendarReturn = {mode:calendarMode,timeframe:calendarTimeframe,anchor:calendarAnchor,scroll:document.getElementById("page-body").scrollTop}; calendarDay=moreDay.dataset.calDay; paintCalendarRoot(); return; }
+  if (source.closest("#cal-day-back")) { calendarDay=""; calendarMode=calendarReturn.mode; calendarTimeframe=calendarReturn.timeframe; calendarAnchor=calendarReturn.anchor; paintPage(); document.getElementById("page-body").scrollTop=calendarReturn.scroll; return; }
   if (source.closest("#cancel-download")) { api("/api/download/cancel",{}).catch(showError); return; }
   if (source.closest("#show-password")) {
     const input = document.getElementById("pass");
@@ -464,12 +464,15 @@ function onClick(event) {
   const calMode = source.closest("[data-cal-mode]");
   if (calMode) {
     calendarMode = calMode.dataset.calMode;
+    calendarDay = "";
     pages["calendar-list"] = 0;
     paintPage();
     return;
   }
   if (source.closest("#cal-today")) {
     calendarAnchor = startOfDay(new Date());
+    calendarDay = "";
+    pages["calendar-list"] = 0;
     paintPage();
     return;
   }
@@ -483,16 +486,12 @@ function onClick(event) {
     paintPage();
     return;
   }
-  const daysBtn = source.closest("[data-cal-days]");
-  if (daysBtn) {
-    calendarDays = Number(daysBtn.dataset.calDays);
+  const timeframeBtn = source.closest("[data-cal-timeframe]");
+  if (timeframeBtn) {
+    calendarTimeframe = timeframeBtn.dataset.calTimeframe;
+    calendarDay = "";
     pages["calendar-list"] = 0;
-    document.querySelectorAll("[data-cal-days]").forEach((button) => {
-      button.classList.toggle("active", Number(button.dataset.calDays) === calendarDays);
-    });
-    const title = document.getElementById("cal-period");
-    if (title) title.textContent = periodTitle();
-    paintCalendarRoot();
+    paintPage();
     return;
   }
   if (source.closest("#hide-events")) {
@@ -1692,24 +1691,27 @@ function calendarView() {
 }
 
 function calendarToolbar() {
-  const modes = [["list", "List"], ["week", "Week"], ["month", "Month"]]
-    .map(([key, label]) => `<button class="chip-btn ${calendarMode === key ? "active" : ""}" data-cal-mode="${key}">${label}</button>`)
+  const modes = [["list", "List"], ["calendar", "Calendar"]]
+    .map(([key, label]) => `<button type="button" class="chip-btn ${calendarMode === key ? "active" : ""}" data-cal-mode="${key}" aria-pressed="${calendarMode === key}">${label}</button>`)
     .join("");
-  const days = calendarMode === "list"
-    ? `<div class="row">${[7, 14, 30].map((n) => `<button class="chip-btn ${calendarDays === n ? "active" : ""}" data-cal-days="${n}">${n} days</button>`).join("")}</div>`
-    : "";
+  const timeframes = [["week", "Week"], ["month", "Month"]]
+    .map(([key, label]) => `<button type="button" class="chip-btn ${calendarTimeframe === key ? "active" : ""}" data-cal-timeframe="${key}" aria-pressed="${calendarTimeframe === key}">${label}</button>`)
+    .join("");
   return `<div class="cal-toolbar">
     <div class="row">
       <button class="outline-btn" id="cal-today">Today</button>
-      <button class="outline-btn" id="cal-prev" aria-label="Previous">‹</button>
-      <button class="outline-btn" id="cal-next" aria-label="Next">›</button>
+      <button class="outline-btn" id="cal-prev" aria-label="Previous ${calendarTimeframe}">‹</button>
+      <button class="outline-btn" id="cal-next" aria-label="Next ${calendarTimeframe}">›</button>
       <strong id="cal-period">${escapeHtml(periodTitle())}</strong>
     </div>
-    <div class="row">${modes}
+    <div class="row">
+      <div class="row" role="group" aria-label="View"><span class="muted">View</span>${modes}</div>
+      <div class="row" role="group" aria-label="Timeframe"><span class="muted">Timeframe</span>${timeframes}</div>
+    </div>
+    <div class="row">
       <button class="chip-btn ${hideEvents ? "active" : ""}" id="hide-events" type="button">Hide events</button>
       <button class="outline-btn with-icon" id="cal-undo-open" type="button" title="Clear the submitted mark on every item that is not due yet." ${notDueMarked().length ? "" : "disabled"}>${actionIcon("undo")}<span>Undo not due yet</span></button>
     </div>
-    ${days}
   </div>`;
 }
 
@@ -1718,9 +1720,8 @@ function calendarBody() {
     const items=visibleEvents(state.calendar.filter(item=>item.day===calendarDay || (item.ts && isoDate(new Date(item.ts*1000))===calendarDay)));
     return `<button id="cal-day-back" class="text-btn">Back to calendar</button><h3>${escapeHtml(calendarDay)}</h3>${items.map(item=>assignCard(item, false)).join("")}`;
   }
-  if (calendarMode === "month") return monthGrid();
-  if (calendarMode === "week") return weekGrid();
-  return calendarList();
+  if (calendarMode === "list") return calendarList();
+  return calendarTimeframe === "month" ? monthGrid() : weekGrid();
 }
 
 function visibleEvents(items) {
@@ -1733,15 +1734,15 @@ function visibleEvents(items) {
 }
 
 function calendarList() {
-  const origin = calendarAnchor.getTime() === startOfDay(new Date()).getTime()
-    ? Date.now()
-    : calendarAnchor.getTime();
-  const limit = origin + calendarDays * 86400000;
+  const start = calendarTimeframe === "month"
+    ? new Date(calendarAnchor.getFullYear(), calendarAnchor.getMonth(), 1)
+    : weekStart(calendarAnchor);
+  const end = calendarTimeframe === "month" ? addMonths(start, 1) : addDays(start, 7);
   const items = visibleEvents(state.calendar.filter((item) => {
     const ts = (item.ts || 0) * 1000;
-    return ts >= origin - 12 * 3600000 && ts <= limit;
+    return ts >= start.getTime() && ts < end.getTime();
   })).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-  if (!items.length) return `<p class="empty">No upcoming events in this range.</p>`;
+  if (!items.length) return `<p class="empty">No events in this ${calendarTimeframe}.</p>`;
   const size = pageSize;
   const key = "calendar-list";
   const page = Math.min(pages[key] || 0, Math.max(0, Math.ceil(items.length / size) - 1));
@@ -1837,10 +1838,10 @@ function calendarDest(item) {
 }
 
 function periodTitle() {
-  if (calendarMode === "month") {
+  if (calendarTimeframe === "month") {
     return calendarAnchor.toLocaleString("en-GB", { month: "long", year: "numeric" });
   }
-  if (calendarMode === "week") {
+  if (calendarTimeframe === "week") {
     const start = weekStart(calendarAnchor);
     const end = addDays(start, 6);
     if (start.getMonth() === end.getMonth()) {
@@ -1848,14 +1849,13 @@ function periodTitle() {
     }
     return `${start.toLocaleString("en-GB", { month: "short" })} ${start.getDate()} – ${end.toLocaleString("en-GB", { month: "short" })} ${end.getDate()}, ${end.getFullYear()}`;
   }
-  if (calendarAnchor.getTime() === startOfDay(new Date()).getTime()) return `Next ${calendarDays} days`;
-  return `From ${calendarAnchor.toLocaleString("en-GB", { month: "short" })} ${calendarAnchor.getDate()}`;
 }
 
 function shiftCalendar(delta) {
-  if (calendarMode === "month") calendarAnchor = addMonths(calendarAnchor, delta);
-  else if (calendarMode === "week") calendarAnchor = addDays(calendarAnchor, delta * 7);
-  else calendarAnchor = addDays(calendarAnchor, delta * calendarDays);
+  if (calendarTimeframe === "month") calendarAnchor = addMonths(calendarAnchor, delta);
+  else calendarAnchor = addDays(calendarAnchor, delta * 7);
+  calendarDay = "";
+  pages["calendar-list"] = 0;
 }
 
 function contentsView() {

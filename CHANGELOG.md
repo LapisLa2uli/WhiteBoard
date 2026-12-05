@@ -41,6 +41,7 @@ headings below. Packaging and GitHub Releases copy this text.
 - Calendar items with a submission page are treated as assignments, even when Blackboard labels them as events or their titles mention tests or reviews. Saved entries are corrected from their known submission links and indexed course content.
 
 ### Other changes
+- Calendar now has separate **List / Calendar** and **Week / Month** choices. Both views follow the same week or month, with matching Previous, Next, and Today navigation.
 - Removed the separate School sign-in (SSO / MFA) option from the login page.
 
 ## [0.4.0] - 2026-10-05

@@ -36,6 +36,29 @@ with sync_playwright() as p:
   page.wait_for_function('location.hash==='+repr('#'+route))
   assert page.locator('#page-body').inner_text().strip()
  print('All six primary pages navigate while job stays busy',flush=True)
+ page.locator('nav [data-go="/calendar"]').click()
+ page.locator('[data-cal-mode="list"]').wait_for()
+ assert page.locator('[data-cal-mode]').count()==2
+ assert page.locator('[data-cal-timeframe]').count()==2
+ week_title=page.locator('#cal-period').inner_text()
+ page.locator('[data-cal-mode="calendar"]').click()
+ assert page.locator('.week-grid').is_visible()
+ assert page.locator('#cal-period').inner_text()==week_title
+ page.locator('[data-cal-timeframe="month"]').click()
+ assert page.locator('.cal-grid').is_visible()
+ month_title=page.locator('#cal-period').inner_text()
+ page.locator('[data-cal-mode="list"]').click()
+ assert page.locator('.cal-grid').count()==0
+ assert page.locator('#cal-period').inner_text()==month_title
+ assert page.locator('[data-cal-timeframe="month"]').get_attribute('aria-pressed')=='true'
+ page.get_by_role('button',name='Next month',exact=True).click()
+ assert page.locator('#cal-period').inner_text()!=month_title
+ page.locator('#cal-today').click()
+ assert page.locator('#cal-period').inner_text()==month_title
+ page.locator('[data-cal-timeframe="week"]').click()
+ assert page.locator('#cal-period').inner_text()==week_title
+ assert page.locator('[data-cal-mode="list"]').get_attribute('aria-pressed')=='true'
+ print('Calendar: all four view/timeframe combinations and period navigation passed',flush=True)
  page.locator('nav [data-go="/assignments"]').click()
  page.locator('article.assign[data-go="/assignments/a"]').first.click()
  page.get_by_text('Read the handout.', exact=False).wait_for()

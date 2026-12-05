@@ -1,0 +1,276 @@
+{
+  "date": "2026-12-05",
+  "revision": "aafab32",
+  "scope": "Windows native live read-only crawl; synthetic UI and edge-case probes; source review",
+  "tests": {
+    "python_passed": 112,
+    "python_seconds": 1.312,
+    "javascript_suites": "passed",
+    "chromium_interaction_checks": "passed",
+    "native_source_exit_code": 0,
+    "native_source_reported_pass": true,
+    "native_exception_diagnostics": 7
+  },
+  "live": {
+    "engine": "Windows WebView2",
+    "http_cache": false,
+    "pipeline_quick": false,
+    "runs": [
+      {
+        "profile": "current",
+        "repeat": 1,
+        "seconds": 12.98,
+        "stages": {
+          "deadlines": 4.255,
+          "dashboard": 6.073,
+          "file_links": 10.749
+        },
+        "inventory_matches": true,
+        "error_sections": [],
+        "files_indexed": true,
+        "metrics": {
+          "requests": 313,
+          "cache_hits": 0,
+          "batches": 25,
+          "throttled_attempts": 0,
+          "content_reused": 1276,
+          "content_fetched": 0,
+          "content_removed": 0,
+          "content_pending_removal": 0,
+          "content_incomplete_courses": 27
+        },
+        "final_limit": 40
+      }
+    ],
+    "full_crawl_seconds": 100.336,
+    "baseline_counts": {
+      "courses": 42,
+      "assignments": 157,
+      "grades": 140,
+      "deadlines": 730,
+      "content_nodes": 3090,
+      "announcements": 7
+    },
+    "baseline_error_sections": [],
+    "cookies_cleared": true
+  },
+  "live_caveats": [
+    "One incremental trial; login, rendering and persistence excluded.",
+    "Forced full preparation API limit 24; incremental API limit 40.",
+    "Previous snapshot reused in memory, not a live overnight restart."
+  ],
+  "presentation": {
+    "uncached_full": {
+      "median_seconds": 1.0048,
+      "json_bytes": 1246956
+    },
+    "title_cache_full": {
+      "median_seconds": 0.2219,
+      "json_bytes": 1246956
+    },
+    "lean_dashboard": {
+      "median_seconds": 0.1285,
+      "json_bytes": 483345
+    },
+    "warm_dashboard": {
+      "median_seconds": 0.0104,
+      "json_bytes": 483345
+    }
+  },
+  "ui": {
+    "folder_control": {
+      "tag": "SPAN",
+      "role": null,
+      "tabIndex": -1,
+      "text": "Math"
+    },
+    "folder_enter_opened": false,
+    "narrow_layout": {
+      "home": {
+        "width": 800,
+        "body": 800,
+        "page": 552,
+        "pageClient": 552
+      },
+      "grades": {
+        "width": 800,
+        "body": 800,
+        "page": 552,
+        "pageClient": 552
+      },
+      "contents": {
+        "width": 800,
+        "body": 800,
+        "page": 552,
+        "pageClient": 552
+      },
+      "calendar": {
+        "width": 800,
+        "body": 800,
+        "page": 552,
+        "pageClient": 552
+      },
+      "settings": {
+        "width": 800,
+        "body": 800,
+        "page": 552,
+        "pageClient": 552
+      }
+    },
+    "narrow_nav": {
+      "width": 279,
+      "scrollWidth": 307,
+      "overflow": "auto"
+    },
+    "ui_scaling": [
+      {
+        "nodes": 3090,
+        "browse_ms": 4.200000001117587,
+        "search_ms": [
+          8.299999998882413,
+          4.900000000372529,
+          4.600000001490116,
+          3.5,
+          2.5
+        ],
+        "dom_elements": 289,
+        "rendered_rows": 10,
+        "search_hits": 3090
+      },
+      {
+        "nodes": 12000,
+        "browse_ms": 8,
+        "search_ms": [
+          11.299999998882413,
+          7.300000000745058,
+          7.099999999627471,
+          6.300000000745058,
+          5.799999998882413
+        ],
+        "dom_elements": 289,
+        "rendered_rows": 10,
+        "search_hits": 12000
+      }
+    ],
+    "page_errors": []
+  },
+  "edge_cases": {
+    "partial_refresh": {
+      "save_complete_calls": 0,
+      "save_content_calls": 0,
+      "visible_in_memory": true,
+      "reports_error": true
+    },
+    "native_signatures": {
+      "CreateWindowExW": {
+        "argument_types_declared": false,
+        "return_type": "c_long"
+      },
+      "RegisterClassW": {
+        "argument_types_declared": false,
+        "return_type": "c_long"
+      },
+      "LoadCursorW": {
+        "argument_types_declared": false,
+        "return_type": "c_long"
+      }
+    },
+    "oauth_unrelated_callback_page_says_complete": true,
+    "oauth_unrelated_callback_rejected": "Google sign-in did not match this app. Try again.",
+    "oauth_token_exchange_attempted": false
+  },
+  "network_edge_cases": {
+    "retry_after": {
+      "server_seconds": 120,
+      "scheduled_wait_ms": [
+        8000
+      ],
+      "request_count": 2
+    },
+    "html_attachment": {
+      "error": "Error: Sign in again before downloading this file.",
+      "done": true
+    }
+  },
+  "dependency_check": {
+    "source": "https://api.osv.dev/v1/querybatch",
+    "scope": "direct pinned build requirements only",
+    "packages": [
+      {
+        "package": "altgraph",
+        "version": "0.17.5",
+        "advisories": []
+      },
+      {
+        "package": "packaging",
+        "version": "24.2",
+        "advisories": []
+      },
+      {
+        "package": "pyinstaller",
+        "version": "6.11.1",
+        "advisories": []
+      },
+      {
+        "package": "pyinstaller-hooks-contrib",
+        "version": "2024.10",
+        "advisories": []
+      },
+      {
+        "package": "setuptools",
+        "version": "83.0.0",
+        "advisories": [
+          "GHSA-xmj3-9gf7-h52w"
+        ]
+      },
+      {
+        "package": "pefile",
+        "version": "2023.2.7",
+        "advisories": []
+      },
+      {
+        "package": "pywin32-ctypes",
+        "version": "0.2.3",
+        "advisories": []
+      },
+      {
+        "package": "macholib",
+        "version": "1.16.3",
+        "advisories": []
+      },
+      {
+        "package": "pyobjc-core",
+        "version": "10.3.2",
+        "advisories": []
+      },
+      {
+        "package": "pyobjc-framework-Cocoa",
+        "version": "10.3.2",
+        "advisories": []
+      },
+      {
+        "package": "pyobjc-framework-WebKit",
+        "version": "10.3.2",
+        "advisories": []
+      },
+      {
+        "package": "pyobjc-framework-Quartz",
+        "version": "10.3.2",
+        "advisories": []
+      },
+      {
+        "package": "pyobjc-framework-Security",
+        "version": "10.3.2",
+        "advisories": []
+      }
+    ],
+    "matched_advisory": {
+      "id": "GHSA-xmj3-9gf7-h52w",
+      "summary": "setuptools: Windows path escape via namespace_packages.txt during legacy wheel installation  Description",
+      "severity": "LOW",
+      "fixed_version": "84.1.0",
+      "reference": "https://github.com/pypa/setuptools/security/advisories/GHSA-xmj3-9gf7-h52w",
+      "runtime_exploitation_demonstrated": false
+    }
+  }
+}

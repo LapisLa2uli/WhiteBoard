@@ -29,6 +29,8 @@ Accounts keep separate saved data. Use **Account → Sign out** to clear the ses
 
 ## Development and release checks
 
+Read the [5 December application evaluation](docs/research/app-evaluation-2026-12-05.md) for tested loading results and prioritized security, reliability, and usability improvements.
+
 Run `python tools/test.py` for isolated regressions (Python 3.12 and Node.js), and `python tools/benchmark_loading.py` to compare loading strategies with synthetic data. Build instructions and signing requirements are in [packaging/README.md](packaging/README.md). Implementation results and remaining platform acceptance checks are in [release implementation record](docs/releases/implementation-0.4.0.md).
 
 Loading uses up to 40 concurrent content API requests, 32 course/grade HTML pages or assignment checks, and 24 file-size checks. These are separate stages, not additive pools. If Blackboard responds with throttling or temporary unavailability (HTTP 429/503), WhiteBoard lowers the shared limit even when a retry succeeds. Read the measured results and reproduction steps in [concurrency benchmark](docs/research/concurrency-benchmark.md).

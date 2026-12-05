@@ -259,13 +259,11 @@ def selftest() -> int:
 def main() -> None:
     if "--selftest" in sys.argv:
         raise SystemExit(selftest())
+    from browser_credentials import remove_legacy_credentials
+    remove_legacy_credentials()
     install_shortcuts()
     set_bridge(handle)
-    try:
-        open_window(PAGE.as_uri())
-    finally:
-        from managed_browser import browser
-        browser.close()
+    open_window(PAGE.as_uri())
 
 
 if __name__ == "__main__":

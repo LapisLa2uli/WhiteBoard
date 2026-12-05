@@ -75,12 +75,8 @@ const UI_FONT_LABELS = [
   ["arial", "Arial"],
 ];
 const PAGE_OPENERS = [
-  ["system", "System default browser"],
+  ["auto", "Automatic (Chrome first)"],
   ["builtin", "Built-in display"],
-  ["edge", "Microsoft Edge"],
-  ["chrome", "Google Chrome"],
-  ["chrome_regular", "Google Chrome — my regular profile"],
-  ["edge_regular", "Microsoft Edge — my regular profile"],
 ];
 
 function api(path, body) {
@@ -756,10 +752,6 @@ function onChange(event) {
     persistSettings({ page_opener: event.target.value });
     return;
   }
-  if (event.target.id === "browser-auto-signin") {
-    persistSettings({ browser_auto_signin: event.target.checked }).then(paintPage).catch(showError);
-    return;
-  }
   if (event.target.id === "load-filter") {
     saveFilters({ load_filter_courses_only: event.target.checked });
     return;
@@ -1007,7 +999,7 @@ function loginView() {
     : "";
   return `<div class="login"><form class="card" id="login-form">
     <div class="row"><img src="logo.png" width="48" height="48" alt="" /><h2>WhiteBoard</h2></div>
-    <p class="muted">See your deadlines, grades, and course files together. Your password is sent only to your school. When automatic browser sign-in is enabled, verified credentials are saved using your operating system's protection. Disable it in Settings → Opening pages to remove them. For SSO or MFA, choose school sign-in.</p>
+    <p class="muted">See your deadlines, grades, and course files together. Your password is sent only to your school and is not saved. For SSO or MFA, choose school sign-in.</p>
     <label for="base-url">School URL</label><input type="url" autocomplete="url" required id="base-url" value="${escapeAttr((state && state.base_url) || "https://shs.blackboardchina.cn")}" />
     <label for="user">Username</label><input type="text" autocomplete="username" required id="user" value="${escapeAttr((state && state.username) || "")}" />
     <label for="pass">Password</label><input type="password" autocomplete="current-password" required id="pass" /><button class="text-btn" id="show-password" type="button">Show password</button>
@@ -1265,7 +1257,7 @@ function paintPage() {
   const body = document.getElementById("page-body");
   if (!body) return;
   const banner = jobError ? `<div class="banner">${escapeHtml(jobError)}</div>` : "";
-  body.innerHTML = banner + viewFor(route) + (logoutDialog ? `<div class="modal-back"><div class="modal" role="dialog" aria-modal="true"><h3>Sign out of WhiteBoard</h3><p>Your school session and saved school and Google credentials will be removed. The separate WhiteBoard browser will close; save any work there first.</p><label class="row"><input id="keep-offline" type="checkbox" />Keep an offline dashboard on this computer</label><p class="muted">Anyone using this computer account can open an offline copy.</p><label class="row"><input id="keep-crawl-cache" type="checkbox" checked />Keep file index for faster next sign-in</label><p class="muted">Keeps file names, course-page content, links, and sizes locally for this school account. Used after signing in to the same account; grades and login credentials are not included. Clear both choices to remove saved dashboard and file data.</p><div class="row"><button class="text-btn" id="logout-cancel">Cancel</button><button class="fill-btn" id="logout-confirm">Sign out</button></div></div></div>` : "");
+  body.innerHTML = banner + viewFor(route) + (logoutDialog ? `<div class="modal-back"><div class="modal" role="dialog" aria-modal="true"><h3>Sign out of WhiteBoard</h3><p>Your WhiteBoard school session and saved Google credentials will be removed. Your regular browser session is separate.</p><label class="row"><input id="keep-offline" type="checkbox" />Keep an offline dashboard on this computer</label><p class="muted">Anyone using this computer account can open an offline copy.</p><label class="row"><input id="keep-crawl-cache" type="checkbox" checked />Keep file index for faster next sign-in</label><p class="muted">Keeps file names, course-page content, links, and sizes locally for this school account. Used after signing in to the same account; grades and login credentials are not included. Clear both choices to remove saved dashboard and file data.</p><div class="row"><button class="text-btn" id="logout-cancel">Cancel</button><button class="fill-btn" id="logout-confirm">Sign out</button></div></div></div>` : "");
   animateMeters();
 }
 
@@ -2588,14 +2580,11 @@ function settingsView() {
     </div>
     <h2 style="font-size:20px">Opening pages</h2>
     <div class="card">
-      <p class="muted">Choose where Open sends a Blackboard page. If Chrome or Edge cannot start, WhiteBoard opens the page in its own window.</p>
+      <p class="muted">Automatic opens your regular Chrome browser first, then Edge on Windows or Safari on macOS. If neither browser can open the page, WhiteBoard uses its built-in viewer.</p>
       <select id="page-opener">
-        ${PAGE_OPENERS.map(([id, label]) => `<option value="${id}" ${id === (state.page_opener || "builtin") ? "selected" : ""}>${label}</option>`).join("")}
+        ${PAGE_OPENERS.map(([id, label]) => `<option value="${id}" ${id === (state.page_opener || "auto") ? "selected" : ""}>${label}</option>`).join("")}
       </select>
-      <label class="row"><input id="browser-auto-signin" type="checkbox" ${state.browser_auto_signin !== false ? "checked" : ""} />Automatically sign in to Blackboard in Chrome or Edge</label>
-      <p class="muted">The “my regular profile” choices always use your own browser with Blackboard's login redirect. If signed out, log in there and Blackboard returns to the requested link automatically. These choices do not use stored credentials or monitor browser error pages.</p>
-      <p class="muted">Uses a separate WhiteBoard browser profile and the credentials from your last password sign-in. With Default browser selected, this uses Edge on Windows or Chrome on macOS, falling back to the other if needed. MFA and other school sign-in providers may require your input. Built-in display already shares your school session.</p>
-      <p class="muted">Turning this off deletes the protected credentials and closes the WhiteBoard browser. To enable it again, turn it on and sign in to WhiteBoard with your password. Signing out or closing WhiteBoard closes this separate browser; save any work there first.</p>
+      <p class="muted">Blackboard checks your browser session before opening the requested page. If signed out, sign in there and Blackboard continues automatically. Built-in display shares WhiteBoard's school session.</p>
     </div>
     <h2 style="font-size:20px">Lists</h2>
     <div class="card">

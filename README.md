@@ -25,7 +25,7 @@ Open the `.dmg` and Control-click → “Open” to run WhiteBoard.
 
 Your courses stay in `~/.config/whiteboard`. 
 
-Accounts keep separate saved data. Use **Account → Sign out** to clear the session and choose whether to retain an offline dashboard. When automatic browser sign-in is enabled, successfully verified passwords are protected with Windows DPAPI or macOS Keychain. Signing out deletes those credentials, including when you keep an offline dashboard or file index.
+Accounts keep separate saved data. Use **Account → Sign out** to clear the session and choose whether to retain an offline dashboard. School passwords are not saved. Previously saved passwords from the retired separate-browser feature are removed on startup. Session credentials remain protected with Windows DPAPI or macOS Keychain.
 
 ## Development and release checks
 
@@ -35,13 +35,9 @@ Run `python tools/test.py` for isolated regressions (Python 3.12 and Node.js), a
 
 Assignments and deadlines are available at the first loading stage, before grades and file indexing finish. Navigation remains active throughout background loading. Contents shows the authenticated account’s cached files immediately, then publishes newly discovered links before file-size checks finish. Size labels update in batches without blocking browsing or search.
 
-**Settings → Opening pages → Automatically sign in to Blackboard in Chrome or Edge** uses a separate WhiteBoard-controlled browser profile. After one successful password sign-in to WhiteBoard, opening a Blackboard link fills and submits the matching school's login form automatically. Subsequent links reuse that browser session. Existing users must sign in with their password once after updating. The setting is enabled by default; select Chrome, Edge, or Default browser as the page opener to use it. With Default browser selected, automatic sign-in uses Edge on Windows or Chrome on macOS, falling back to the other browser if installed. Your normal browser profile is unchanged. If the managed browser cannot start, the page opens in WhiteBoard.
+**Settings → Opening pages** defaults to **Automatic (Chrome first)**. WhiteBoard opens your regular Chrome browser if available, then tries Edge on Windows or Safari on macOS, and finally its built-in viewer if the external browsers cannot open the page. You can also choose **Built-in display** directly. Previous browser-specific preferences migrate to Automatic; an explicit Built-in preference is retained.
 
-Credentials are used only on the matching school's HTTPS login page, with at most one submission per opened link. MFA, external identity providers, changed forms, and failed logins remain available for manual completion. Turning automatic sign-in off deletes the protected credentials and closes the managed browser. Turning it back on requires another password sign-in. Signing out or quitting WhiteBoard also closes that browser and removes its temporary profile, so save work there first. Credentials remain protected between app launches until you sign out or disable the feature.
-
-**Google Chrome — my regular profile** and **Microsoft Edge — my regular profile** always open your own browser through the school login redirect, without using the saved password. Choose these under **Settings → Opening pages** to keep your everyday browser session. Blackboard checks sign-in before opening the destination, avoiding signed-out permission errors where its login flow supports this redirect. WhiteBoard cannot inspect errors inside an ordinary browser tab without an extension.
-
-When automatic sign-in is disabled or verified credentials are unavailable, external links use Blackboard's login redirect in your regular browser: an existing browser session opens the page directly; otherwise sign in and Blackboard continues to the destination. Built-in tabs use WhiteBoard's shared session. The automatic flow has been tested with real assignment and PDF links on the configured school's Learn installation; other schools' SSO configurations may require manual steps. Implementation and validation details are in [BROWSER_SIGNIN.md](BROWSER_SIGNIN.md).
+Blackboard links go through the school's login redirect, preserving the requested destination. An existing browser session opens the page directly; otherwise sign in and Blackboard continues to that page. Built-in tabs use WhiteBoard's shared session. WhiteBoard does not inspect your regular browser tabs or enter passwords into them. The separate Chrome/Edge profiles and their automatic credential-entry option have been removed. More details are in [BROWSER_SIGNIN.md](BROWSER_SIGNIN.md).
 
 WhiteBoard returns to sign-in when Blackboard confirms that your session has expired. While the dashboard is open, it checks the school session once a minute and when you return to the window. Offline copies are exempt; network failures alone do not sign you out.
 

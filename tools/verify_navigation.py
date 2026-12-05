@@ -46,8 +46,9 @@ with sync_playwright() as p:
  print('Assignment instructions and resource opening passed during loading',flush=True)
  page.locator('nav [data-go="/settings"]').click()
  page.locator('#page-opener').wait_for()
- assert page.locator('#page-opener option[value="chrome_regular"]').count()==1
- assert page.locator('#page-opener option[value="edge_regular"]').count()==1
+ assert page.locator('#page-opener option').count()==2
+ assert page.locator('#page-opener option[value="auto"]').count()==1
+ assert page.locator('#browser-auto-signin').count()==0
  page.locator('nav [data-go="/contents"]').click();page.locator('[data-contents-mode=folder]').click()
  page.locator('#contents-search').fill('Practice.pdf')
  page.locator('[data-row-id=pdf]').wait_for()

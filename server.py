@@ -149,7 +149,6 @@ def _settings_patch(settings: dict) -> dict:
         "ui_font": _ui_font(settings.get("ui_font")),
         "sidebar_collapsed": bool(settings.get("sidebar_collapsed")),
         "motion_effects": bool(settings.get("motion_effects")),
-        "browser_auto_signin": settings.get("browser_auto_signin", True) is True,
         "favorite_courses": list(settings.get("favorite_courses") or []),
         "page_opener": _page_opener(settings.get("page_opener")),
     }
@@ -213,11 +212,6 @@ class Handler(BaseHTTPRequestHandler):
             self._edit_settings(settings, body)
 
         settings = update_settings(edit)
-        if body.get('browser_auto_signin') is False:
-            from managed_browser import browser
-            from browser_credentials import forget
-            browser.close()
-            forget()
         colors_changed = any(
             key in body
             for key in (
@@ -256,8 +250,6 @@ class Handler(BaseHTTPRequestHandler):
             settings["ui_font"] = _ui_font(body.get("ui_font"))
         if "page_opener" in body:
             settings["page_opener"] = _page_opener(body.get("page_opener"))
-        if "browser_auto_signin" in body:
-            settings["browser_auto_signin"] = body['browser_auto_signin'] is True
         allowed = {name for name, _label, _color in DEADLINE_ROWS}
         if body.get("reset_deadline_colors"):
             settings["deadline_colors"] = {}
@@ -422,32 +414,7 @@ def _open_page(body: dict) -> dict:
         return {"ok": False, "message": "This assignment has no Blackboard page."}
     settings = load_settings()
     choice = _page_opener(settings.get("page_opener"))
-    regular_profile = choice in {'chrome_regular', 'edge_regular'}
-    if regular_profile:
-        choice = choice.removesuffix('_regular')
     external_target = _blackboard_login_url(settings.get('base_url') or '', target)
-    if not regular_profile and choice in {'system', 'chrome', 'edge'} and external_target != target and settings.get('browser_auto_signin', True):
-        from browser_credentials import read
-        from managed_browser import browser
-        generation, owner = browser.generation, data.DATA_DIR
-        credentials = read(settings)
-        if credentials:
-            from accounts import is_offline, auth_required
-            def active():
-                return (browser.generation == generation and data.DATA_DIR == owner and not is_offline() and not auth_required()
-                        and load_settings().get('browser_auto_signin', True))
-            result = browser.open(choice, owner, external_target, credentials, active)
-            if result.pop('unavailable', False) and active():
-                host.open_document(target, title)
-                result = {'ok': True, 'opened_with': 'builtin', 'fallback': True,
-                          'message': 'Automatic browser sign-in could not start, so the page opened in WhiteBoard.'}
-            result['url'] = target
-            return result
-        result = _dispatch_open(choice, target, title, start=_start_browser, builtin=host.open_document,
-                                external_target=external_target)
-        if not result.get('fallback'):
-            result['message'] = 'Sign in to WhiteBoard with your password once to enable automatic browser sign-in. This page uses normal browser sign-in for now.'
-        return result
     return _dispatch_open(choice, target, title, start=_start_browser, builtin=host.open_document,
                           external_target=external_target)
 
@@ -483,24 +450,21 @@ def _blackboard_login_url(base: str, target: str) -> str:
 
 
 def _dispatch_open(choice: str, target: str, title: str, *, start, builtin, external_target=None) -> dict:
-    """Open in Chrome or Edge, and use the built-in window when that cannot start."""
-    external = choice in {"system", "edge", "chrome"} and target.lower().startswith(("http://", "https://"))
-    try:
-        if external and start(choice, external_target or target):
-            return {"ok": True, "url": target, "opened_with": choice}
-    except (OSError, RuntimeError):
-        pass
+    """Try regular browsers in priority order before the native viewer."""
+    external = _page_opener(choice) == 'auto' and target.lower().startswith(('http://', 'https://'))
+    if external:
+        candidates = ('chrome', 'safari') if sys.platform == 'darwin' else ('chrome', 'edge')
+        for candidate in candidates:
+            try:
+                if start(candidate, external_target or target):
+                    return {'ok': True, 'url': target, 'opened_with': candidate}
+            except (OSError, RuntimeError):
+                continue
     builtin(target, title)
-    if not external:
-        return {"ok": True, "url": target, "opened_with": "builtin"}
-    name = "Google Chrome" if choice == "chrome" else "Microsoft Edge"
-    return {
-        "ok": True,
-        "url": target,
-        "opened_with": "builtin",
-        "fallback": True,
-        "message": f"{name} could not open the page, so it opened in WhiteBoard.",
-    }
+    result = {'ok': True, 'url': target, 'opened_with': 'builtin'}
+    if external:
+        result.update(fallback=True, message='No supported browser could open the page, so it opened in WhiteBoard.')
+    return result
 
 
 def _browser_executable(kind: str):
@@ -550,12 +514,12 @@ def _start_browser(kind: str, url: str) -> bool:
     import subprocess
     import time
 
-    if kind == "system":
-        import webbrowser
-        return bool(webbrowser.open(url))
     if sys.platform == "darwin":
-        name = {"chrome": "Google Chrome", "edge": "Microsoft Edge"}.get(kind)
-        return bool(name) and subprocess.run(["/usr/bin/open", "-a", name, url], capture_output=True, timeout=10).returncode == 0
+        name = {"chrome": "Google Chrome", "safari": "Safari"}.get(kind)
+        try:
+            return bool(name) and subprocess.run(["/usr/bin/open", "-a", name, url], capture_output=True, timeout=10).returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            return False
     exe = _browser_executable(kind)
     if exe is None:
         return False

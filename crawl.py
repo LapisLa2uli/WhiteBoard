@@ -105,10 +105,8 @@ def start_login(username: str, password: str, base_url: str, interactive=False) 
         from accounts import school_origin
         settings["base_url"] = school_origin(base_url or settings.get("base_url") or "")
         settings["username"] = username.strip()
-        from managed_browser import browser
         from browser_credentials import forget
         forget()
-        browser.close()
         _launch("interactive" if interactive else "login", username.strip(), password, settings["base_url"])
         return dict(progress)
 
@@ -166,13 +164,6 @@ def _launch(kind: str, username: str, password: str, base_url: str, *, full=Fals
                 from accounts import activate
                 activate(base_url, session.user, username)
                 _check_cancelled()
-                if kind == 'login' and session.password_authenticated is True and load_settings().get('browser_auto_signin', True):
-                    from browser_credentials import remember
-                    from secure_storage import SecretStorageError
-                    try:
-                        remember(base_url, session.user, username, secret)
-                    except (OSError, SecretStorageError):
-                        _push_log('Automatic browser sign-in could not save credentials. Manual browser sign-in remains available.')
                 secret = ''
             else:
                 session.prepare()

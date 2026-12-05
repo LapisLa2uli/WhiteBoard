@@ -55,8 +55,6 @@ hiddenimports = [
     "persistence",
     "secure_storage",
     "browser_credentials",
-    "browser_devtools",
-    "managed_browser",
     "version",
     "host",
     "host._macos",

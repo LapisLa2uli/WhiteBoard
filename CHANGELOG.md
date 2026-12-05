@@ -7,10 +7,9 @@ headings below. Packaging and GitHub Releases copy this text.
 ## [Unreleased]
 
 ### Added features
-- Choose your regular Chrome or Edge profile explicitly when opening Blackboard links. Blackboard checks sign-in first, then continues to the requested page.
+- Links now open in Chrome first, then Edge on Windows or Safari on macOS, then WhiteBoard’s built-in viewer. Browser-specific and separate-profile options have been removed; you can still choose Built-in display directly.
 - Assignment details show instructions and links to embedded files, attachments, and other resources.
 - Browse and search saved course files while refresh runs. Newly discovered links appear before file sizes finish loading.
-- Blackboard links can automatically enter your verified credentials in a separate Chrome or Edge browser window. Credentials are protected by your operating system; signing out or disabling automatic browser sign-in removes them. School MFA and other sign-in providers may still need your input.
 - External Blackboard links check the browser’s school session automatically. Already signed in? The page opens directly. Otherwise, Blackboard continues to the requested page after sign-in, replacing the reminder popup and snooze.
 - Double-click a file in Contents to open it in tree, folder, column, or search views. The Open icon and keyboard Enter remain available.
 - Contents has a Back button that restores the previous folder, view, or search results, including filters and pagination.

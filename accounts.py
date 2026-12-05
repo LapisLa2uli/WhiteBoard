@@ -61,10 +61,8 @@ def logout(keep_offline=False, keep_crawl_cache=True):
     import crawl
     from secure_storage import delete_secret
     crawl.cancel_job(wait=True)
-    from managed_browser import browser
     from browser_credentials import forget
     forget()
-    browser.close()
     host.clear_cookies()
     delete_secret(data.GOOGLE_PATH)
     if keep_crawl_cache:

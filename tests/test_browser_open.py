@@ -5,29 +5,54 @@ import server
 
 
 class BrowserOpenTests(unittest.TestCase):
-    def test_regular_profile_redirects_before_resource_without_managed_login(self):
-        target = 'https://school.example/webapps/assignment/uploadAssignment?course_id=_1_1&content_id=_2_1#instructions'
-        for choice in ('chrome_regular', 'edge_regular'):
-            settings = dict(base_url='https://school.example', page_opener=choice, browser_auto_signin=True)
-            with patch('browser_credentials.read', side_effect=AssertionError('Must not read credentials')), \
-                    patch('managed_browser.browser.open', side_effect=AssertionError('Must not control regular browser')):
-                result, calls, builtin = self.open_page(settings, target)
-            self.assertEqual(calls[0].args[0], choice.removesuffix('_regular'))
-            opened = urlparse(calls[0].args[1])
-            self.assertEqual(opened.path, '/webapps/login/')
-            self.assertEqual(parse_qs(opened.query)['new_loc'], [target.removeprefix('https://school.example')])
-            self.assertEqual(result['url'], target)
-            self.assertFalse(builtin)
-
-    def test_regular_profile_preference_survives_settings_roundtrip(self):
+    def test_old_preferences_migrate_and_default_is_automatic(self):
+        import json
         from tempfile import TemporaryDirectory
         from pathlib import Path
         from blackboard import store
         with TemporaryDirectory() as folder, patch.object(store, 'SETTINGS_PATH', Path(folder) / 'settings.json'):
-            for choice in ('chrome_regular', 'edge_regular'):
-                store.save_settings({'page_opener': choice, 'browser_auto_signin': True})
-                self.assertEqual(store.load_settings()['page_opener'], choice)
-                self.assertTrue(store.load_settings()['browser_auto_signin'])
+            self.assertEqual(store.load_settings()['page_opener'], 'auto')
+            for choice in ('chrome', 'edge', 'chrome_regular', 'edge_regular', 'system', '', 'unknown'):
+                store.SETTINGS_PATH.write_text(json.dumps({'page_opener': choice, 'browser_auto_signin': True}))
+                prefs = store.load_settings()
+                self.assertEqual(prefs['page_opener'], 'auto')
+                self.assertNotIn('browser_auto_signin', prefs)
+                store.save_settings(prefs)
+                self.assertEqual(store.load_settings()['page_opener'], 'auto')
+            store.save_settings({'page_opener': 'builtin'})
+            self.assertEqual(store.load_settings()['page_opener'], 'builtin')
+
+    def test_priority_order_and_fallback_on_both_platforms(self):
+        import subprocess
+        target, wrapped = 'https://school.example/file', 'https://school.example/webapps/login/?new_loc=%2Ffile'
+        for platform, second in [('win32', 'edge'), ('darwin', 'safari')]:
+            for outcomes, expected in [([True], 'chrome'), ([False, True], second),
+                                        ([False, False], 'builtin'),
+                                        ([OSError('missing'), True], second),
+                                        ([RuntimeError('failed'), False], 'builtin')]:
+                with self.subTest(platform=platform, outcomes=outcomes), patch.object(server.sys, 'platform', platform):
+                    start, builtin = Mock(side_effect=outcomes), Mock()
+                    result = server._dispatch_open('auto', target, 'File', start=start, builtin=builtin, external_target=wrapped)
+                    self.assertEqual(result['opened_with'], expected)
+                    self.assertEqual([c.args for c in start.call_args_list], [(name, wrapped) for name in ['chrome', second][:len(outcomes)]])
+                    if expected == 'builtin':
+                        builtin.assert_called_once_with(target, 'File')
+                    else:
+                        builtin.assert_not_called()
+
+    def test_explicit_builtin_does_not_try_external_browsers(self):
+        start, builtin = Mock(), Mock()
+        result = server._dispatch_open('builtin', 'https://school.example/file', 'File', start=start, builtin=builtin)
+        start.assert_not_called()
+        self.assertEqual(result['opened_with'], 'builtin')
+
+    def test_mac_safari_and_failed_launch(self):
+        import subprocess
+        with patch.object(server.sys, 'platform', 'darwin'), patch('subprocess.run', return_value=Mock(returncode=0)) as launch:
+            self.assertTrue(server._start_browser('safari', 'https://school.example'))
+            self.assertEqual(launch.call_args.args[0], ['/usr/bin/open', '-a', 'Safari', 'https://school.example'])
+            launch.side_effect = subprocess.TimeoutExpired('open', 10)
+            self.assertFalse(server._start_browser('chrome', 'https://school.example'))
 
     def test_indexed_pdf_and_assignment_links_keep_their_exact_destinations(self):
         from blackboard.models import ContentNode, Snapshot
@@ -61,7 +86,7 @@ class BrowserOpenTests(unittest.TestCase):
                 result, calls, builtin = self.open_page(settings, target)
                 self.assertNotIn('browser_notice', result)
                 self.assertEqual(result['url'], target)
-                self.assertEqual(calls[0].args[0], browser)
+                self.assertEqual(calls[0].args[0], 'chrome')
                 url = urlparse(calls[0].args[1])
                 self.assertEqual(url.path, '/webapps/login/')
                 self.assertEqual(parse_qs(url.query)['new_loc'], [target.removeprefix('https://school.example')])
@@ -97,7 +122,7 @@ class BrowserOpenTests(unittest.TestCase):
         for url in ('https://other.example/work', 'https://school.example.attacker.test/work'):
             result, calls, _ = self.open_page(settings, url)
             self.assertNotIn('browser_notice', result)
-            self.assertEqual(calls[0].args, ('system', url))
+            self.assertEqual(calls[0].args, ('chrome', url))
 
     def test_missing_external_browser_falls_back(self):
         start, builtin = Mock(side_effect=OSError('missing')), Mock()

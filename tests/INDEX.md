@@ -36,6 +36,7 @@ Python and JavaScript regression checks. Run them from the repository root with 
 | [test_login_cache.py](test_login_cache.py) | Regression checks for login cache. |
 | [test_macos_logout.py](test_macos_logout.py) | Regression checks for macos logout. |
 | [test_network.py](test_network.py) | Regression checks for network. |
+| [test_origin_policy.py](test_origin_policy.py) | Regression checks for origin policy. |
 | [test_persistence.py](test_persistence.py) | Regression checks for persistence. |
 | [test_resource_paths.py](test_resource_paths.py) | Regression checks for resource paths. |
 | [test_retry_deadlines.py](test_retry_deadlines.py) | Regression checks for retry deadlines. |

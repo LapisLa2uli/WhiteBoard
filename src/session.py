@@ -187,11 +187,25 @@ _STREAM_JS = r"""
     try {
       const res = await fetch(url, {credentials:"include", signal:controller.signal});
       if (!res.ok) throw new Error(`Download failed (HTTP ${res.status})`);
-      if ((res.headers.get("content-type") || "").includes("text/html")) throw new Error("Sign in again before downloading this file.");
+      const final = new URL(res.url || url, url), original = new URL(url);
+      if (final.origin !== original.origin || /\/webapps\/login|\/auth-provider|\/login(?:[/.]|$)/i.test(final.pathname)) {
+        await res.body?.cancel(); throw new Error("Sign in again before downloading this file.");
+      }
+      const html = (res.headers.get("content-type") || "").toLowerCase().includes("text/html");
+      const attachment = /\battachment\b/i.test(res.headers.get("content-disposition") || "") || /\/attachments\/[^/]+\/download$/i.test(final.pathname);
+      if (html && !attachment) { await res.body?.cancel(); throw new Error("The server returned a web page instead of a downloadable attachment. Open it in Blackboard."); }
       const reader = res.body.getReader();
+      let first = true;
       while (true) {
         const {value,done} = await reader.read();
         if (done) break;
+        if (first && html) {
+          const prefix = new TextDecoder().decode(value.subarray(0, 65536));
+          if (/id\s*=\s*["']loginForm["']|name\s*=\s*["']password["']/i.test(prefix)) {
+            await reader.cancel(); throw new Error("Sign in again before downloading this file.");
+          }
+        }
+        first = false;
         for (let pos=0; pos<value.length; pos+=65536) {
           while (state.queue.length >= 4) {
             if (controller.signal.aborted) throw new Error("Download cancelled.");
@@ -475,6 +489,8 @@ class WebSession:
                 self._check_cancelled()
                 value = host.eval_js(f"(() => {{ const s=window[{json.dumps(key)}]; return {{chunks:s.queue.splice(0,4),done:s.done,error:s.error}}; }})()")
                 if value.get('error'):
+                    if 'Sign in again' in value['error'] or 'web page instead' in value['error']:
+                        self.require_authenticated()
                     raise SessionError(value['error'])
                 chunks = value.get('chunks') or []
                 for chunk in chunks:

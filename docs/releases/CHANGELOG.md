@@ -23,6 +23,7 @@ headings below. Packaging and GitHub Releases copy this text.
 - Refresh reuses unchanged course files and checks for added, edited, moved, and removed content. Settings now includes **Full refresh**, and file details are rechecked daily.
 
 ### Bugfixes
+- HTML coursework attachments download correctly; login redirects and unverified web pages are checked before saving.
 - Browse Contents folders with Enter or Space; Back returns focus to the folder you left.
 - Loading now honors long server-requested pauses, retries only deferred requests, and lets you cancel while waiting.
 - Successfully verified course files survive partial refresh failures and are reused next time, while failed course sections keep their previous saved copies.

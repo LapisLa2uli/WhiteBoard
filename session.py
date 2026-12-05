@@ -45,10 +45,14 @@ _FETCH_JS = r"""
       const controller = new AbortController();
       (window.__wbControllers ||= new Set()).add(controller);
       const timer = setTimeout(() => controller.abort(), 20000);
+      const started = performance.now();
+      let requests = 0, throttled = 0;
       try {
         let res;
         for (let attempt = 0; attempt < 3; attempt++) {
+          requests++;
           res = await fetch(url, { method: "GET", credentials: "include", headers, signal: controller.signal });
+          if ([429, 503].includes(res.status)) throttled++;
           if (![429, 503].includes(res.status) || attempt === 2) break;
           const retry = res.headers.get("retry-after");
           const seconds = Number(retry) || Math.max(0, (Date.parse(retry) - Date.now()) / 1000) || 2 ** attempt;
@@ -62,9 +66,9 @@ _FETCH_JS = r"""
           text = await res.text();
           if (text.length > 16000000) throw new Error("Response exceeds 16 MB; request a smaller page.");
         }
-        found[index] = { url, final_url: res.url, status: res.status, text };
+        found[index] = { url, final_url: res.url, status: res.status, text, requests, throttled, elapsed_ms: performance.now() - started };
       } catch (err) {
-        found[index] = { url, status: 0, text: "", error: String(err) };
+        found[index] = { url, status: 0, text: "", error: String(err), requests, throttled, elapsed_ms: performance.now() - started };
       } finally {
         clearTimeout(timer);
         window.__wbControllers.delete(controller);
@@ -93,7 +97,7 @@ _METADATA_JS = r"""
       const controller = new AbortController();
       (window.__wbControllers ||= new Set()).add(controller);
       const timer = setTimeout(() => controller.abort(), 20000);
-      let requests = 0;
+      let requests = 0, throttled = 0;
       try {
         if (new URL(url).origin !== location.origin) throw new Error("External file metadata blocked");
         // The Learn attachment API rejects HEAD with a redirect lacking Location.
@@ -108,6 +112,7 @@ _METADATA_JS = r"""
             res = await fetch(url, {method, credentials:"same-origin", mode:"same-origin",
               cache:"no-store", headers:method === "GET" ? {Range:"bytes=0-0"} : {},
               signal:controller.signal});
+            if ([429, 503].includes(res.status)) throttled++;
             // Never read file bodies, including when a server ignores Range.
             if (res.body) await res.body.cancel();
             if (![429, 503].includes(res.status) || attempt === 2) break;
@@ -121,9 +126,9 @@ _METADATA_JS = r"""
           if (method === "GET" || (res.status === 200 && /^[0-9]+$/.test(headers["content-length"] || ""))
               || [401, 403, 404].includes(res.status)) break;
         }
-        found[index] = {...row, requests};
+        found[index] = {...row, requests, throttled};
       } catch (error) {
-        found[index] = {url, status:0, requests};
+        found[index] = {url, status:0, requests, throttled};
       } finally {
         clearTimeout(timer);
         window.__wbControllers.delete(controller);
@@ -186,8 +191,9 @@ class WebSession:
         self.auth_expired = False
         self.cancel_event = None
         # Real-account comparison: 24 completed in 45s versus 52s at 12.
-        # _fetch halves this bound if the service reports throttling.
+        # Throttling halves this bound, including when a retry succeeds.
         self.concurrency = 24
+        self.metadata_concurrency = 24
         self._responses = {}
         self.network_errors = []
         self.request_warnings = []
@@ -507,14 +513,17 @@ class WebSession:
                 targets[path] = url
         urls = list(dict.fromkeys(targets.values()))
         found = {}
-        for start in range(0, len(urls), self.concurrency):
+        start = 0
+        while start < len(urls):
             self._check_cancelled()
-            chunk = urls[start:start + self.concurrency]
+            limit = min(self.concurrency, self.metadata_concurrency)
+            chunk = urls[start:start + limit]
             self._tell(f'Checking file sizes {start + 1}–{start + len(chunk)} of {len(urls)}…',
                        .73 + .015 * (start + len(chunk)) / max(len(urls), 1))
             key = 'wbmeta' + secrets.token_hex(4)
             script = (_METADATA_JS.replace('__KEY__', json.dumps(key))
-                      .replace('__URLS__', json.dumps(chunk)).replace('__LIMIT__', str(self.concurrency)))
+                      .replace('__URLS__', json.dumps(chunk)).replace('__LIMIT__', str(limit)))
+            start += len(chunk)
             try:
                 rows = self._run_batch_script(script, key)
             except SessionError:
@@ -525,6 +534,10 @@ class WebSession:
             count = sum(int(r.get('requests') or 1) for r in rows)
             self.metrics['requests'] += count
             self.metrics['metadata_requests'] = self.metrics.get('metadata_requests', 0) + count
+            throttled = sum(int(row.get('throttled') or 0) for row in rows)
+            self.metrics['throttled_attempts'] = self.metrics.get('throttled_attempts', 0) + throttled
+            if throttled or any(int(row.get('status') or 0) in (429, 503) for row in rows):
+                self.concurrency = max(4, self.concurrency // 2)
             for row in rows:
                 found[row.get('url')] = size_from_headers(row, self.base_url)
         return {path: found.get(url) for path, url in targets.items()}
@@ -609,7 +622,9 @@ class WebSession:
             if self.logged_in and any(int(row.get('status') or 0) == 401 or self._login_response(row) for row in rows):
                 self.require_authenticated()
             self.metrics['batches'] += 1
-            self.metrics['requests'] += len(rows)
+            self.metrics['requests'] += sum(int(row.get('requests') or 1) for row in rows)
+            throttled = sum(int(row.get('throttled') or 0) for row in rows)
+            self.metrics['throttled_attempts'] = self.metrics.get('throttled_attempts', 0) + throttled
             for row in rows:
                 found[row['url']] = row
                 status = int(row.get('status') or 0)
@@ -617,7 +632,7 @@ class WebSession:
                     self._responses[(row['url'], accept)] = row
                 elif status == 0 or status >= 500 or status == 429:
                     self.request_warnings.append(str(row.get('error') or f'HTTP {status}'))
-            if any(int(r.get('status') or 0) in (429,503) for r in rows):
+            if throttled or any(int(r.get('status') or 0) in (429,503) for r in rows):
                 self.concurrency = max(4, self.concurrency // 2)
         return [self._responses.get((url,accept)) or found.get(url) or {'url':url,'status':0,'error':'No response'} for url in urls]
 

@@ -23,6 +23,7 @@ headings below. Packaging and GitHub Releases copy this text.
 - Refresh reuses unchanged course files and checks for added, edited, moved, and removed content. Settings now includes **Full refresh**, and file details are rechecked daily.
 
 ### Bugfixes
+- Loading now reduces parallel requests when Blackboard asks it to slow down, including when the first request fails but a retry succeeds.
 - Starting the app with an expired session opens sign-in directly, without briefly showing the saved dashboard.
 - Unchanged course files remain cached across days instead of being reloaded after 24 hours. Full refresh still forces a complete check.
 - Navigation stays clickable while loading. Assignments and deadlines are prepared for the first dashboard stage, and course/Contents views retry when their data changes during loading.

@@ -25,5 +25,6 @@ with tempfile.TemporaryDirectory(prefix='whiteboard-tests-') as directory:
         ['node', 'tests/contents_selection.cjs'],
         ['node', 'tests/color_picker.cjs'],
         ['node', 'tests/metadata_requests.cjs'],
+        ['node', 'tests/request_concurrency.cjs'],
     ):
         subprocess.run(command, cwd=ROOT, env=environment, check=True)

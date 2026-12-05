@@ -39,7 +39,7 @@ Assignments and deadlines are available at the first loading stage, before grade
 
 Blackboard links go through the school's login redirect, preserving the requested destination. An existing browser session opens the page directly; otherwise sign in and Blackboard continues to that page. Built-in tabs use WhiteBoard's shared session. WhiteBoard does not inspect your regular browser tabs or enter passwords into them. The separate Chrome/Edge profiles and their automatic credential-entry option have been removed. More details are in [BROWSER_SIGNIN.md](BROWSER_SIGNIN.md).
 
-WhiteBoard returns to sign-in when Blackboard confirms that your session has expired. While the dashboard is open, it checks the school session once a minute and when you return to the window. Offline copies are exempt; network failures alone do not sign you out.
+WhiteBoard checks your saved school session before showing the dashboard at startup. An expired session opens sign-in directly, without flashing the saved dashboard. While the dashboard is open, it checks the school session once a minute and when you return to the window. Offline copies are exempt; network failures alone do not sign you out.
 
 Signing out stops the current refresh and clears its progress, partial dashboard, and error messages. A new sign-in starts with fresh status; late responses from the previous session are ignored.
 

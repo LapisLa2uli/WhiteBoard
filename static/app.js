@@ -141,8 +141,9 @@ function needsLogin() {
 }
 
 let sessionCheckPending = false;
-async function checkSchoolSession() {
-  if (sessionCheckPending || document.hidden || !state || state.offline || route === "/login" || loading || busy) return;
+async function checkSchoolSession({ startup = false } = {}) {
+  if (sessionCheckPending || !state || state.offline || loading || busy ||
+      (!startup && (document.hidden || route === "/login"))) return;
   sessionCheckPending = true;
   const generation = pollGen;
   try {
@@ -151,7 +152,8 @@ async function checkSchoolSession() {
     if (result.auth_required) {
       state.auth_required = true;
       jobError = result.message || "Your Blackboard session expired. Sign in again.";
-      route = "/login"; location.hash = route; render();
+      route = "/login";
+      if (!startup) { location.hash = route; render(); }
     }
   } catch (_) { /* Connection failures do not imply an expired session. */ }
   finally { sessionCheckPending = false; }
@@ -159,14 +161,16 @@ async function checkSchoolSession() {
 
 async function boot() {
   bindOnce();
-  setInterval(tickCountdowns, 1000);
-  setInterval(checkSchoolSession, 60000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkSchoolSession(); });
   try { await loadState(); } catch (error) {
     state = { has_snapshot: false };
     jobError = error.message;
   }
+  // Resolve the saved session before any route can paint the cached dashboard.
+  if (!needsLogin()) await checkSchoolSession({ startup: true });
   route = needsLogin() ? "/login" : "/home";
+  setInterval(tickCountdowns, 1000);
+  setInterval(checkSchoolSession, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkSchoolSession(); });
   window.addEventListener("hashchange", () => {
     route = location.hash.slice(1) || "/login";
     if (route === "/submitted") route = "/assignments";
@@ -175,7 +179,6 @@ async function boot() {
   });
   if (location.hash !== "#" + route) location.hash = route;
   else render();
-  checkSchoolSession();
 }
 
 function go(path) {

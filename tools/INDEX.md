@@ -6,6 +6,7 @@ Development utilities for tests, browser checks, loading measurements, and direc
 | --- | --- |
 | [benchmark_concurrency.py](benchmark_concurrency.py) | Bounded live-school trials of parallel loading limits. |
 | [benchmark_loading.py](benchmark_loading.py) | Synthetic comparison of loading and presentation strategies. |
+| [check_dependencies.py](check_dependencies.py) | Audits pinned and installed build packages against OSV and records an inventory. |
 | [DESCRIPTION.md](DESCRIPTION.md) | Purpose and documentation scope of this directory. |
 | [INDEX.md](INDEX.md) | Inventory of this directory and the purpose of each maintained entry. |
 | [test.py](test.py) | Runs isolated Python regressions, JavaScript checks, and directory-guide validation. |

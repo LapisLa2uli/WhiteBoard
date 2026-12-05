@@ -32,6 +32,14 @@ jobs:
           node-version: '22'
       - name: Install pinned build dependencies
         run: python -m pip install -r packaging/requirements-build.txt
+      - name: Audit dependencies and record inventory
+        run: python tools/check_dependencies.py
+      - name: Preserve dependency audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit-${{ matrix.platform }}
+          path: build/dependency-audit.json
       - name: Restore desktop OAuth configuration
         env:
           OAUTH_CONFIG: ${{ secrets.WHITEBOARD_GOOGLE_OAUTH_CONFIG }}

@@ -45,6 +45,7 @@ DIRECTORIES = {
 }
 
 FILES = {
+    "check_dependencies.py": "Audits pinned and installed build packages against OSV and records an inventory.",
     "download_safety.py": "Applies Windows Internet-zone and macOS quarantine metadata to downloads.",
     '.gitattributes': 'Git attributes controlling text handling and line endings.',
     '.gitignore': 'Excludes local credentials, generated output, environments, and caches from Git.',

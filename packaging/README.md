@@ -63,3 +63,11 @@ The regression runner creates a disposable profile. Windows DPAPI tests need the
 Outputs in `dist/`: Windows setup or Apple silicon DMG, platform SHA256SUMS files, and `build-info-<platform>.json`. Settings shows version/source revision. Release mode refuses dirty checkouts and missing OAuth configuration.
 
 Before publication, test the exact installers on clean target machines: installation/update/uninstall, offline and expired-session startup, account switching, SSO/MFA, cancel/partial refresh, downloads, keyboard/high-DPI layouts, and Google OAuth/sync with a disposable calendar. Verify a quarantined DMG on a real Apple silicon Mac including the oldest OS claimed. Windows development packages and static macOS checks alone do not establish these results.
+
+## Dependency checks
+
+Install the exact build requirements, then run `python tools/check_dependencies.py`.
+This checks all platform pins plus installed packages against OSV and writes
+`build/dependency-audit.json`. Installer CI fails on reported advisories or an
+unavailable/incomplete check and retains the inventory as an artifact. This covers
+Python packages, not the interpreter, WebView2, system frameworks, or native tools.

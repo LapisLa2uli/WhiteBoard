@@ -58,7 +58,9 @@ _FETCH_JS = r"""
           if ([429, 503].includes(res.status)) throttled++;
           if (![429, 503].includes(res.status)) break;
           const retry = res.headers.get("retry-after");
-          const seconds = Number(retry) || Math.max(0, (Date.parse(retry) - Date.now()) / 1000) || 2 ** attempt;
+          const parsed = retry != null && retry.trim() !== '' && Number.isFinite(Number(retry))
+            ? Math.max(0, Number(retry)) : Math.max(0, (Date.parse(retry) - Date.now()) / 1000);
+          const seconds = Number.isFinite(parsed) ? parsed : 2 ** attempt * (1 + Math.random() * .25);
           retryAfter = seconds;
           if (seconds > 8 || attempt === 2) break; // Python schedules long origin-wide waits.
           if (res.body) await res.body.cancel();
@@ -144,7 +146,9 @@ _METADATA_JS = r"""
             if (res.body) await res.body.cancel();
             if (![429, 503].includes(res.status)) break;
             const raw = res.headers.get('retry-after');
-            const retry = Number(raw) || Math.max(0, (Date.parse(raw) - Date.now()) / 1000) || 2 ** attempt;
+            const parsed = raw != null && raw.trim() !== '' && Number.isFinite(Number(raw))
+              ? Math.max(0, Number(raw)) : Math.max(0, (Date.parse(raw) - Date.now()) / 1000);
+            const retry = Number.isFinite(parsed) ? parsed : 2 ** attempt * (1 + Math.random() * .25);
             retryAfter = retry;
             if (retry > 8 || attempt === 2) break;
             clearTimeout(timer);
@@ -767,7 +771,7 @@ class WebSession:
                 row.update(requests=counts[0], throttled=counts[1], elapsed_ms=counts[2], retries=counts[3])
                 completed[url] = row
                 delay = float(row.get('retry_after') or 0)
-                if row.get('status') in (429,503) and delay > 8:
+                if row.get('status') in (429,503) and delay > 0:
                     pending.append(url)
                     wait = max(wait, delay)
             if wait:

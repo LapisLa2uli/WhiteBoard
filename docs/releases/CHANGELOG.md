@@ -7,6 +7,7 @@ headings below. Packaging and GitHub Releases copy this text.
 ## [Unreleased]
 
 ### Added features
+- Contents shows reuse/change counts, unknown sizes and incomplete courses with reasons. Retry failed courses checks those sections without reloading other courses, grades or deadlines.
 - Inspect local storage for each account in Settings, including category sizes and update dates, and clear cached course data with confirmation.
 - Queue a download while files are being indexed, with visible waiting status and Cancel. Downloads start when refresh releases the school browser.
 - Open graded and pending assignments in Blackboard directly from Grades. Entries without an available assignment link offer **Open course grades**.

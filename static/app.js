@@ -440,6 +440,7 @@ function onClick(event) {
     revealContent(reveal.dataset.reveal);
     return;
   }
+  if (source.closest("#retry-failed-courses")) { refreshNow(false, true); return; }
   if (source.closest("#full-refresh")) {
     refreshNow(true);
     return;
@@ -959,11 +960,11 @@ async function pollGoogle() {
   paintChrome();
 }
 
-async function refreshNow(full = false) {
+async function refreshNow(full = false, retryFailed = false) {
   if (busy || loading) return;
   busy = true;
   beginLoading("refresh", "Refreshing from Blackboard…");
-  api("/api/refresh", { full }).then(() => pollJob()).catch(error => { loading = null; busy = false; showError(error); });
+  api("/api/refresh", { full, retry_failed: retryFailed }).then(() => pollJob()).catch(error => { loading = null; busy = false; showError(error); });
 }
 
 function render() {
@@ -1877,6 +1878,7 @@ function shiftCalendar(delta) {
 function contentsView() {
   return `<h2>Contents</h2>
     <p class="muted">Course files. Metadata loads with Refresh; files download only when you choose Download.</p>
+    ${contentHealthView()}
     ${state.content_notice ? `<p class="muted" role="status">${escapeHtml(state.content_notice)}</p>` : ""}
     <div class="row">
       <button class="outline-btn" id="contents-back" type="button" ${contentsHistory.length ? '' : 'disabled'}>Back</button>
@@ -1899,6 +1901,16 @@ function contentsView() {
       <div id="contents-search-controls">${contentsSearchControls()}</div>
     </div>
     <div id="contents-root">${contentsBody()}</div>`;
+}
+
+function contentHealthView() {
+  const health = state.content_health || {}, stats = health.stats || {}, failed = health.courses || [];
+  if (!Object.keys(stats).length) return '';
+  return `<details class="card"><summary>${health.complete ? 'All requested course sections verified' : 'Refresh coverage needs attention'}</summary>
+    <p>${stats.reused || 0} reused · ${stats.changed || 0} changed · ${stats.added || 0} added · ${stats.removed || 0} removed · ${stats.pending_removal || 0} awaiting removal confirmation · ${stats.unknown_sizes || 0} unknown sizes</p>
+    ${failed.map(course => `<p><strong>${escapeHtml(course.name)}</strong>: ${(course.reasons || []).map(escapeHtml).join(' ')}</p>`).join('')}
+    ${failed.length ? `<button class="outline-btn" id="retry-failed-courses" ${loading ? 'disabled' : ''}>Retry failed courses</button><p class="muted">Retries these course sections only. Grades and deadlines keep their existing refresh time.</p>` : ''}
+  </details>`;
 }
 
 function contentsSearchControls() {

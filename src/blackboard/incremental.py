@@ -19,6 +19,18 @@ MAX_ITEMS = 5000
 MAX_PAGES = 30
 
 
+def _failure_reason(status):
+    if status in (401, 403):
+        return 'Blackboard denied access to part of this course.'
+    if status in (429, 503):
+        return 'Blackboard is busy or temporarily limiting requests.'
+    if status == 0 or status >= 500:
+        return 'A network or server error prevented verification.'
+    if status == 404:
+        return 'A course section is no longer available at its saved address.'
+    return 'The content listing is incomplete or uses an unsupported format.'
+
+
 def _check(session):
     check = getattr(session, '_check_cancelled', None)
     if check:
@@ -95,6 +107,8 @@ def _listings(session, requests):
                 pending[key] = str(nxt)
             else:
                 state['complete'] = True
+    for state in result.values():
+        state['reason'] = '' if state['complete'] else _failure_reason(state['status'])
     return result
 
 
@@ -151,6 +165,8 @@ def _inventory(session, course_ids, compact, *, fields=FIELDS):
         queue = set()
         for (c, folder), scope in scopes.items():
             roots[c]['complete'] &= scope['complete']
+            if not scope['complete']:
+                roots[c]['reason'] = scope['reason']
             known = {x['id'] for x in roots[c]['items']}
             for item in scope['items']:
                 if item['id'] in known:
@@ -233,6 +249,12 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
             or not snapshot.user_id or old_cache.get('user_id') != snapshot.user_id):
         old_cache = {}
     old_courses = old_cache.get('courses') or {}
+    all_courses = courses
+    retry_ids = getattr(session, 'retry_course_ids', None)
+    if retry_ids is not None:
+        courses = [course for course in courses if course.id in retry_ids]
+    untouched = {course.id for course in all_courses} - {course.id for course in courses}
+    kept_nodes = [deepcopy(node) for node in (previous.content_nodes if previous else []) if node.course_id in untouched]
     # Older app versions have nodes but no revision manifest. Preserve their
     # unobserved nodes until this school's course inventory confirms absence.
     legacy_allowed = bool(previous and previous.user_id == snapshot.user_id and
@@ -247,7 +269,7 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
                _verified(old_courses[c.id].get('checked')) for c in courses}
     session._tell('Checking course content for changes…', .34)
     inventories = _inventory(session, [c.id for c in courses], compact)
-    stats = dict(reused=0, fetched=0, removed=0, pending_removal=0, incomplete_courses=0)
+    stats = dict(reused=0, fetched=0, added=0, changed=0, removed=0, pending_removal=0, incomplete_courses=0)
     states = {}
     details = []
     for course in courses:
@@ -268,7 +290,8 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
                     dirty = True
                 else:
                     stats['pending_removal'] += 1
-        states[cid] = {'records': records, 'complete': inv['complete'], 'dirty': dirty, 'groups': {}}
+        states[cid] = {'records': records, 'complete': inv['complete'], 'dirty': dirty, 'groups': {},
+                       'reasons': [] if inv['complete'] else [inv.get('reason') or _failure_reason(inv.get('status', 0))]}
         for item in inv['items']:
             iid = item['id']
             record = records.get(iid)
@@ -280,10 +303,11 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
                 deferred = now < datetime.fromisoformat(retry) <= now + timedelta(minutes=30)
             except (TypeError, ValueError):
                 deferred = False
-            if (compact[cid] and record and rev is not None
+            if (retry_ids is None and compact[cid] and record and rev is not None
                     and record.get('attempted_revision') == rev and deferred):
                 state = states[cid]
                 state['complete'] = False
+                state['reasons'].append('Attachment verification is deferred after an earlier failure. Retry to check now.')
                 stats['reused'] += 1
                 continue
             if (compact[cid] and record and rev is not None and record.get('revision') == rev
@@ -302,6 +326,7 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
             item = row.get('data') if row.get('status') == 200 else None
         if not isinstance(item, dict) or item.get('id') != iid or 'title' not in item:
             states[cid]['complete'] = False
+            states[cid]['reasons'].append('Some changed content details could not be verified.')
             continue
         item = deepcopy(item)
         if manifest.get('parentId') and not item.get('parentId'):
@@ -313,6 +338,7 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
                                   'checked': now.isoformat(), 'missing': 0}
         state['groups'][iid] = nodes
         stats['fetched'] += 1
+        stats['changed' if iid in old_courses.get(cid, {}).get('records', {}) else 'added'] += 1
     groups = [(cid, nodes) for cid, state in states.items() for nodes in state['groups'].values()]
     session._tell(f"Reusing {stats['reused']} unchanged items; loading {stats['fetched']} items…", .58)
     session._content_bodies_loaded = {
@@ -323,6 +349,7 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
     for cid, iid in failed:
         state = states[cid]
         state['complete'] = False
+        state['reasons'].append('Some attachment details could not be verified; previously saved links are retained.')
         attempted_revision = state['records'][iid]['revision']
         old = (old_courses.get(cid) or {}).get('records', {}).get(iid)
         if old:
@@ -339,6 +366,17 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
     built = []
     for cid, state in states.items():
         records = state['records']
+        if not state['complete']:
+            # An inventory alone cannot confirm deletion if later enrichment
+            # failed: roll back absence counters for the whole course scope.
+            for iid, old_record in old_courses.get(cid, {}).get('records', {}).items():
+                if iid not in records:
+                    records[iid] = deepcopy(old_record)
+                    stats['removed'] -= 1
+                else:
+                    if records[iid].get('missing', 0) > old_record.get('missing', 0):
+                        stats['pending_removal'] -= 1
+                    records[iid]['missing'] = old_record.get('missing', 0)
         for iid, record in records.items():
             if iid not in state['groups']:
                 state['groups'][iid] = [ContentNode.from_dict(x) for x in record.get('nodes', [])]
@@ -364,7 +402,7 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
     if include_html:
         _merge_parallel_html(session, [b for b in built if states[b[0]]['dirty']])
     _check(session)
-    snapshot.content_nodes = [n for _, _, nodes in built for n in nodes]
+    snapshot.content_nodes = kept_nodes + [n for _, _, nodes in built for n in nodes]
     # Publish the new raw bodies and attachment groups alongside their links.
     # Do not claim a completed index or overwrite the saved snapshot yet.
     preview = deepcopy(cache)
@@ -377,7 +415,7 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
     if on_stage:
         on_stage(snapshot, 'file_links')
     from blackboard.file_sizes import enrich_file_sizes
-    enrich_file_sizes(session, snapshot.content_nodes, now=now,
+    enrich_file_sizes(session, [n for _, _, nodes in built for n in nodes], now=now,
                       on_batch=(lambda: on_stage(snapshot, 'file_sizes')) if on_stage else None)
     _check(session)
     for cid, entries, nodes in built:
@@ -394,9 +432,10 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
         cache['courses'][cid] = {'records': state['records'], 'entries': serialized,
                                   'checked': (old_courses[cid].get('checked') if compact[cid] else now.isoformat()), 'html': include_html,
                                   'legacy_nodes': state['legacy_nodes'], 'legacy_missing': state['legacy_missing'],
-                                  'parser_version': PARSER_VERSION, 'complete': bool(state['complete'])}
-        if not state['complete']:
-            stats['incomplete_courses'] += 1
+                                  'parser_version': PARSER_VERSION, 'complete': bool(state['complete']),
+                                  'reasons': sorted(set(state['reasons']))}
+    stats['incomplete_courses'] = sum(cache['courses'].get(c.id, {}).get('complete') is False for c in all_courses)
+    stats['unknown_sizes'] = sum(n.kind == 'file' and not n.size_known for n in snapshot.content_nodes)
     cache['stats'] = stats
     snapshot.content_cache = cache
     snapshot.completeness['files'] = not stats['incomplete_courses']
@@ -404,4 +443,4 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
         on_stage(snapshot, 'content_checkpoint')
     getattr(session, 'metrics', {}).update({'content_' + k: v for k, v in stats.items()})
     session._tell('Finished checking course content…', .75)
-    return [e for _, entries, _ in built for e in entries], [n for _, _, nodes in built for n in nodes]
+    return [e for _, entries, _ in built for e in entries], snapshot.content_nodes

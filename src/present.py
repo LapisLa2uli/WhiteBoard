@@ -421,6 +421,13 @@ def _build_state(snapshot: Snapshot | None = None, *, google_status: str = "", i
         "calendar": calendar,
         "content_nodes": content_nodes,
         "content_count": len(snapshot.content_nodes),
+        "content_health": {
+            'stats': snapshot.content_cache.get('stats', {}),
+            'complete': snapshot.completeness.get('files', False),
+            'courses': [{'id': c.id, 'name': c.name,
+                         'reasons': snapshot.content_cache['courses'][c.id].get('reasons') or ['Some content could not be verified.']}
+                        for c in snapshot.courses if snapshot.content_cache.get('courses', {}).get(c.id, {}).get('complete') is False],
+        },
         "content_notice": (('File links are ready. File sizes are still being checked.' if snapshot.completeness.get('content_links') else
                             'Showing available files while checking for changes. Saved files can be opened and searched now.')
                            if _live_snapshot is not None and not snapshot.files_indexed else
@@ -429,7 +436,7 @@ def _build_state(snapshot: Snapshot | None = None, *, google_status: str = "", i
         "build": build_info(),
         "content_loaded": bool(include_content),
         "revision": _live_revision,
-        "partial": _live_snapshot is not None or bool(snapshot.errors) or not snapshot.files_indexed,
+        "partial": _live_snapshot is not None or bool(snapshot.errors) or not snapshot.files_indexed or bool(snapshot.content_cache.get('stats', {}).get('incomplete_courses')),
         "files_indexed": bool(snapshot.files_indexed),
         "google": {
             "signed_in": bool(account.get("refresh_token")),

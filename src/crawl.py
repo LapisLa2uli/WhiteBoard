@@ -111,16 +111,16 @@ def start_login(username: str, password: str, base_url: str, interactive=False) 
         return dict(progress)
 
 
-def start_refresh(*, full=False) -> dict:
+def start_refresh(*, full=False, retry_failed=False) -> dict:
     with _lock:
         if progress["busy"]:
             return dict(progress)
         settings = load_settings()
-        _launch("refresh", str(settings.get("username") or ""), "", str(settings.get("base_url") or ""), full=full)
+        _launch("refresh", str(settings.get("username") or ""), "", str(settings.get("base_url") or ""), full=full, retry_failed=retry_failed)
         return dict(progress)
 
 
-def _launch(kind: str, username: str, password: str, base_url: str, *, full=False) -> None:
+def _launch(kind: str, username: str, password: str, base_url: str, *, full=False, retry_failed=False) -> None:
     with _lock:
         if progress["busy"]:
             return
@@ -194,15 +194,23 @@ def _launch(kind: str, username: str, password: str, base_url: str, *, full=Fals
             if not previous.load_cache():
                 previous.load_crawl_cache(session.base_url, str(session.user.get('id') or session.user.get('uuid') or ''))
             previous.apply_content_checkpoint(session.base_url, str(session.user.get('id') or session.user.get('uuid') or ''))
-            snapshot = fetch_snapshot(
-                session,
-                quick=False,
-                include_files=True,
-                course_ids=_load_course_ids(),
-                on_stage=staged,
-                previous=previous.snapshot,
-                full=full,
-            )
+            if retry_failed:
+                from copy import deepcopy
+                from blackboard.incremental import crawl as retry_content
+                snapshot = deepcopy(previous.snapshot)
+                if snapshot.user_id != str(session.user.get('id') or session.user.get('uuid') or ''):
+                    raise SessionError('Refresh this account before retrying course content.')
+                session.retry_course_ids = {cid for cid, info in snapshot.content_cache.get('courses', {}).items() if info.get('complete') is False}
+                if not session.retry_course_ids:
+                    raise SessionError('There are no failed course sections to retry.')
+                retry_content(session, snapshot, snapshot.courses, previous=previous.snapshot, on_stage=staged)
+                snapshot.files_indexed = True
+            else:
+                snapshot = fetch_snapshot(
+                    session, quick=False, include_files=True,
+                    course_ids=_load_course_ids(), on_stage=staged,
+                    previous=previous.snapshot, full=full,
+                )
             _check_cancelled()
             progress["metrics"] = dict(session.metrics)
             session.require_authenticated()
@@ -223,7 +231,7 @@ def _launch(kind: str, username: str, password: str, base_url: str, *, full=Fals
             progress["stage"] = "complete"
             progress["timings"]["complete"] = round(time.monotonic() - progress["started_at"], 3)
             _save_session()
-            _set("Ready.", 1.0)
+            _set('Refresh finished; some course sections still need attention.' if snapshot.content_cache.get('stats', {}).get('incomplete_courses') else 'Ready — all requested sections verified.', 1.0)
             _check_cancelled()
             _sync_google()
         except AuthExpiredError as exc:

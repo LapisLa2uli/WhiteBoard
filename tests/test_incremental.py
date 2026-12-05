@@ -241,7 +241,7 @@ class IncrementalTests(unittest.TestCase):
         import server
         with patch.object(server, 'start_refresh', return_value={}) as refresh:
             server.handle('/api/refresh', {'full': True})
-            refresh.assert_called_once_with(full=True)
+            refresh.assert_called_once_with(full=True, retry_failed=False)
 
     def test_newly_visible_old_item_is_discovered(self):
         s = Session([item(1)])

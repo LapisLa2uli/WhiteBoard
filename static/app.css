@@ -410,3 +410,5 @@ summary { cursor:pointer; padding:8px 0; font-weight:600; }
   .file-header, .file-row { grid-template-columns:24px 24px 38px minmax(100px,1fr) 65px 100px 28px; }
   #contents-root { overflow-x:auto; }
 }
+.folder-link { border: 0; background: transparent; color: inherit; font: inherit; text-align: left; padding: 0; cursor: pointer; }
+.folder-link:focus-visible { outline: 2px solid var(--accent, #536dfe); outline-offset: 3px; }

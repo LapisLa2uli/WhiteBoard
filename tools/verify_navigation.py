@@ -96,8 +96,11 @@ with sync_playwright() as p:
  assert page.evaluate('state.files_indexed') is False
  page.locator('#contents-search-clear').click()
  print('Partial Contents index is searchable before completion',flush=True)
- page.locator('[data-contents-open="course:c"]').first.click();page.locator('[data-contents-open="folder"]').first.click()
- page.locator('#contents-back').click();assert page.locator('[data-contents-open="folder"]').count()>0
+ page.locator('button[data-contents-open="course:c"]').focus();page.keyboard.press('Enter')
+ assert page.evaluate('document.activeElement.dataset.contentsOpen')=='folder'
+ page.keyboard.press('Space')
+ page.locator('#contents-back').focus();page.keyboard.press('Enter')
+ assert page.evaluate('document.activeElement.dataset.contentsOpen')=='folder'
  page.locator('[data-contents-open="folder"]').first.click()
  page.locator('[data-row-id=pdf] .name').dblclick()
  assert page.evaluate("window.calls.filter(c=>c.path==='/api/open').length")==1

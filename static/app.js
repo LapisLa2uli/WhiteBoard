@@ -517,12 +517,14 @@ function onClick(event) {
     if (contentsExpanded.has(key)) contentsExpanded.delete(key);
     else contentsExpanded.add(key);
     paintContentsRoot();
+    focusContentsItem(key, 'expand');
     return;
   }
   const contentsOpen = source.closest("[data-contents-open]");
   if (contentsOpen) {
     contentsOpenFolder(contentsOpen.dataset.contentsParent || null, contentsOpen.dataset.contentsOpen);
     paintPage();
+    focusContentsItem();
     return;
   }
   if ((source.closest("[id]") || source).id === "contents-up") {
@@ -2230,7 +2232,7 @@ function explorerRow(item, parentKey, showMeta, highlighted) {
     : `<span></span>`;
   return `<div class="file-row ${cls}" ${item.node ? `data-row-id="${escapeAttr(item.node.id)}"` : ""}>
     <span></span>${check}<span ${open}>${icon}</span>
-    <span class="name ${item.isFolder ? "folder" : ""}" ${open}>${escapeHtml(item.name)}${item.node && item.node.type_label ? `<span class="content-type-label">${escapeHtml(item.node.type_label)}</span>` : ""}</span>
+    <${item.isFolder ? 'button type="button"' : 'span'} class="name ${item.isFolder ? "folder folder-link" : ""}" ${open}>${escapeHtml(item.name)}${item.node && item.node.type_label ? `<span class="content-type-label">${escapeHtml(item.node.type_label)}</span>` : ""}</${item.isFolder ? 'button' : 'span'}>
     ${meta}${openBtn}
   </div>`;
 }
@@ -2315,6 +2317,7 @@ function rememberContentsLocation() {
 }
 
 function contentsBack() {
+  const leaving = contentsPath.at(-1);
   const previous = contentsHistory.pop();
   if (!previous) return;
   clearTimeout(searchTimer);
@@ -2326,6 +2329,14 @@ function contentsBack() {
   Object.keys(pages).filter(key => key.startsWith('contents-')).forEach(key => { delete pages[key]; });
   Object.assign(pages, previous.pages);
   paintPage();
+  focusContentsItem(leaving);
+}
+
+function focusContentsItem(key, action = 'contentsOpen') {
+  if (!document.querySelectorAll) return;
+  const rows = [...document.querySelectorAll('#contents-root button[data-contents-open], #contents-root button[data-expand], #contents-root .name[data-file-activate], #contents-root .name[data-reveal]')];
+  const target = rows.find(el => key && el.dataset[action] === key) || rows[0] || document.querySelector('#contents-back');
+  if (target) { target.tabIndex = 0; target.focus(); }
 }
 
 function millerColumns(path) {

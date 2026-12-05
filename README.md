@@ -43,7 +43,7 @@ WhiteBoard checks your saved school session before showing the dashboard at star
 
 Signing out stops the current refresh and clears its progress, partial dashboard, and error messages. A new sign-in starts with fresh status; late responses from the previous session are ignored.
 
-After entering your credentials, press Return (Enter) or click **Sign in**. Sign-in displays progress and a Cancel button even when a previous dashboard is saved. Once the first dashboard stage is ready, it opens while the remaining content loads in the background.
+The login page uses your school URL, username, and password; the separate School sign-in option has been removed. After entering your credentials, press Return (Enter) or click **Sign in**. Sign-in displays progress and a Cancel button even when a previous dashboard is saved. Once the first dashboard stage is ready, it opens while the remaining content loads in the background.
 
 Assignment details show readable instructions plus clickable embedded files and resource links from saved course content. Details update as content is refreshed; the Blackboard button remains available when a description is not provided.
 

@@ -286,7 +286,6 @@ function onClick(event) {
   if (moreDay) { calendarReturn = {mode:calendarMode,anchor:calendarAnchor,scroll:document.getElementById("page-body").scrollTop}; calendarDay=moreDay.dataset.calDay; paintCalendarRoot(); return; }
   if (source.closest("#cal-day-back")) { calendarDay=""; calendarMode=calendarReturn.mode; calendarAnchor=calendarReturn.anchor; paintCalendarRoot(); document.getElementById("page-body").scrollTop=calendarReturn.scroll; return; }
   if (source.closest("#cancel-download")) { api("/api/download/cancel",{}).catch(showError); return; }
-  if (source.closest("#school-signin")) { startLogin(true); return; }
   if (source.closest("#show-password")) {
     const input = document.getElementById("pass");
     input.type = input.type === "password" ? "text" : "password";
@@ -792,14 +791,14 @@ function beginLoading(kind, message) {
   render();
 }
 
-function startLogin(interactive = false) {
+function startLogin() {
   const username = (document.getElementById("user") || {}).value || "";
   const password = (document.getElementById("pass") || {}).value || "";
   const baseUrl = (document.getElementById("base-url") || {}).value || "";
-  try { const url = new URL(baseUrl); if (url.protocol !== "https:" || url.username || url.password || !username.trim() || (!interactive && !password)) throw new Error(); }
-  catch (_) { jobError = "Enter an HTTPS school address, username, and password (or choose school sign-in)."; render(); return; }
+  try { const url = new URL(baseUrl); if (url.protocol !== "https:" || url.username || url.password || !username.trim() || !password) throw new Error(); }
+  catch (_) { jobError = "Enter an HTTPS school address, username, and password."; render(); return; }
   beginLoading("login", "Signing in…");
-  api("/api/login", { username: username.trim(), password, base_url: baseUrl.trim(), interactive })
+  api("/api/login", { username: username.trim(), password, base_url: baseUrl.trim(), interactive: false })
     .then(() => pollJob()).catch(error => { loading = null; busy = false; showError(error); });
 }
 
@@ -1002,13 +1001,12 @@ function loginView() {
     : "";
   return `<div class="login"><form class="card" id="login-form">
     <div class="row"><img src="logo.png" width="48" height="48" alt="" /><h2>WhiteBoard</h2></div>
-    <p class="muted">See your deadlines, grades, and course files together. Your password is sent only to your school and is not saved. For SSO or MFA, choose school sign-in.</p>
+    <p class="muted">See your deadlines, grades, and course files together. Your password is sent only to your school and is not saved.</p>
     <label for="base-url">School URL</label><input type="url" autocomplete="url" required id="base-url" value="${escapeAttr((state && state.base_url) || "https://shs.blackboardchina.cn")}" />
     <label for="user">Username</label><input type="text" autocomplete="username" required id="user" value="${escapeAttr((state && state.username) || "")}" />
     <label for="pass">Password</label><input type="password" autocomplete="current-password" required id="pass" /><button class="text-btn" id="show-password" type="button">Show password</button>
     <div class="row" style="margin-top:14px">
       <button class="fill-btn" id="sign-in" type="submit">Sign in</button>
-      <button class="outline-btn" id="school-signin" type="button">School sign-in (SSO / MFA)</button>
       ${saved}
     </div>
     <p class="muted" id="login-note">${escapeHtml(jobError || "")}</p>

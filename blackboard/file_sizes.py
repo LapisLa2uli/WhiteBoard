@@ -56,7 +56,7 @@ def size_from_headers(row, base_url):
     return None
 
 
-def enrich_file_sizes(session, nodes, *, now=None):
+def enrich_file_sizes(session, nodes, *, now=None, on_batch=None):
     getter = getattr(session, 'get_file_metadata_many', None)
     if not callable(getter):
         return
@@ -73,10 +73,18 @@ def enrich_file_sizes(session, nodes, *, now=None):
         return
     session._tell(f'Checking sizes for {len(pending)} files…', .73)
     paths = list(dict.fromkeys(n.download_path for n in pending))
-    sizes = getter(paths)
+    by_path = {}
     for node in pending:
-        node.size_checked_at = now
-        value = sizes.get(node.download_path)
-        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
-            node.size_bytes = value
-            node.size_known = True
+        by_path.setdefault(node.download_path, []).append(node)
+    for start in range(0, len(paths), 128):
+        chunk = paths[start:start + 128]
+        sizes = getter(chunk)
+        for path in chunk:
+            for node in by_path[path]:
+                node.size_checked_at = now
+                value = sizes.get(path)
+                if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+                    node.size_bytes = value
+                    node.size_known = True
+        if on_batch:
+            on_batch()

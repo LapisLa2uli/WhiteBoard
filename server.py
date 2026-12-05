@@ -1142,6 +1142,7 @@ def handle(path: str, body: dict | None = None) -> dict:
     if route == "/api/content":
         result = build_state(include_content=True, course_id="")
         return {"content_nodes": result["content_nodes"], "content_loaded": result["content_loaded"],
+                "content_notice": result.get("content_notice", ""),
                 "files_indexed": result["files_indexed"], "content_indexing": bool(progress.get("busy")) and not result["files_indexed"],
                 "revision": result["revision"]}
     if route == "/api/course":

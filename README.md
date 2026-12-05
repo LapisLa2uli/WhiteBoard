@@ -33,7 +33,7 @@ Run `python tools/test.py` for isolated regressions (Python 3.12 and Node.js), a
 
 ## Dashboard
 
-Assignments and deadlines are available at the first loading stage, before grades and file indexing finish. Navigation remains active throughout background loading.
+Assignments and deadlines are available at the first loading stage, before grades and file indexing finish. Navigation remains active throughout background loading. Contents shows the authenticated account’s cached files immediately, then publishes newly discovered links before file-size checks finish. Size labels update in batches without blocking browsing or search.
 
 **Settings → Opening pages → Automatically sign in to Blackboard in Chrome or Edge** uses a separate WhiteBoard-controlled browser profile. After one successful password sign-in to WhiteBoard, opening a Blackboard link fills and submits the matching school's login form automatically. Subsequent links reuse that browser session. Existing users must sign in with their password once after updating. The setting is enabled by default; select Chrome, Edge, or Default browser as the page opener to use it. With Default browser selected, automatic sign-in uses Edge on Windows or Chrome on macOS, falling back to the other browser if installed. Your normal browser profile is unchanged. If the managed browser cannot start, the page opens in WhiteBoard.
 

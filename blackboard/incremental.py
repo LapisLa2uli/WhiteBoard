@@ -202,7 +202,26 @@ def _upgrade_cached_nodes(record, course_id, base_url):
     return fresh
 
 
-def crawl(session, snapshot, courses, *, previous=None, full=False, include_html=True, now=None):
+def restore_visible_content(session, snapshot, previous):
+    """Expose only this authenticated account's saved index during refresh."""
+    cache = previous.content_cache if previous else {}
+    if (not snapshot.user_id or cache.get('user_id') != snapshot.user_id
+            or cache.get('origin') != session.base_url.rstrip('/').lower()):
+        return
+    courses = {c.id for c in snapshot.courses}
+    if snapshot.sync_scope and snapshot.sync_scope != 'all':
+        courses &= set(snapshot.sync_scope.split(','))
+    snapshot.content_cache = deepcopy(cache)
+    snapshot.content_nodes = []
+    for cid in courses:
+        saved = cache.get('courses', {}).get(cid, {})
+        nodes = [n for r in saved.get('records', {}).values() for n in r.get('nodes', [])]
+        nodes.extend(saved.get('legacy_nodes', []))
+        snapshot.content_nodes.extend(ContentNode.from_dict(n) for n in nodes if n.get('course_id') == cid)
+    snapshot.completeness['content_links'] = False
+
+
+def crawl(session, snapshot, courses, *, previous=None, full=False, include_html=True, now=None, on_stage=None):
     from blackboard.api import (
         ContentEntry, _entry_from_content_item, content_nodes_from_items,
         _enrich_attachments_parallel, _merge_parallel_html, _json_rows_for, parse_dt,
@@ -345,8 +364,13 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
     if include_html:
         _merge_parallel_html(session, [b for b in built if states[b[0]]['dirty']])
     _check(session)
+    snapshot.content_nodes = [n for _, _, nodes in built for n in nodes]
+    snapshot.completeness['content_links'] = all(s['complete'] for s in states.values())
+    if on_stage:
+        on_stage(snapshot, 'file_links')
     from blackboard.file_sizes import enrich_file_sizes
-    enrich_file_sizes(session, [n for _, _, nodes in built for n in nodes], now=now)
+    enrich_file_sizes(session, snapshot.content_nodes, now=now,
+                      on_batch=(lambda: on_stage(snapshot, 'file_sizes')) if on_stage else None)
     _check(session)
     for cid, entries, nodes in built:
         state = states[cid]

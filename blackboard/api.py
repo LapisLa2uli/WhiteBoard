@@ -198,6 +198,9 @@ def fetch_snapshot(
     )
 
     _classify_calendar_early(session, snapshot, previous)
+    if include_files:
+        from blackboard.incremental import restore_visible_content
+        restore_visible_content(session, snapshot, previous)
     hide_event_only_calendar_items(snapshot)
     _merge_assignments_from_deadlines(snapshot)
     _apply_assignment_status(snapshot)
@@ -245,7 +248,7 @@ def fetch_snapshot(
     if on_stage:
         _apply_assignment_status(snapshot)
         on_stage(snapshot, "dashboard")
-    _enrich_assignment_links(session, snapshot, quick=quick, include_files=include_files, previous=previous, full=full)
+    _enrich_assignment_links(session, snapshot, quick=quick, include_files=include_files, previous=previous, full=full, on_stage=on_stage)
     _check_live_submissions(session, snapshot, quick=quick)
     snapshot.files_indexed = bool(include_files)
     _apply_assignment_status(snapshot)
@@ -2073,6 +2076,7 @@ def _enrich_assignment_links(
     include_files: bool = False,
     previous: Snapshot | None = None,
     full: bool = False,
+    on_stage=None,
 ) -> None:
     for assignment in snapshot.assignments:
         if assignment.content_id == assignment.id:
@@ -2080,7 +2084,7 @@ def _enrich_assignment_links(
         if not assignment.content_id:
             assignment.content_id = _content_id_from_grades(snapshot, assignment)
     if include_files:
-        catalog, nodes = crawl_course_catalog(session, snapshot, quick=quick, include_html=True, previous=previous, full=full)
+        catalog, nodes = crawl_course_catalog(session, snapshot, quick=quick, include_html=True, previous=previous, full=full, on_stage=on_stage)
         snapshot.content_nodes = nodes
         apply_content_catalog(snapshot, catalog)
         remaining = {
@@ -2115,6 +2119,7 @@ def crawl_course_catalog(
     include_html: bool = True,
     previous: Snapshot | None = None,
     full: bool = False,
+    on_stage=None,
 ) -> tuple[list[ContentEntry], list[ContentNode]]:
     courses = [course for course in snapshot.courses if _bb_pk(course.id)]
     session._course_names = {course.id: course.name for course in courses}
@@ -2124,7 +2129,7 @@ def crawl_course_catalog(
         courses = [course for course in courses if course.id in needed][:12]
     if hasattr(session, "get_json_many"):
         from blackboard.incremental import crawl
-        return crawl(session, snapshot, courses, previous=previous, full=full, include_html=include_html)
+        return crawl(session, snapshot, courses, previous=previous, full=full, include_html=include_html, on_stage=on_stage)
     catalog: list[ContentEntry] = []
     nodes: list[ContentNode] = []
     total = max(len(courses), 1)

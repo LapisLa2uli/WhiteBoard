@@ -411,10 +411,13 @@ def _build_state(snapshot: Snapshot | None = None, *, google_status: str = "", i
         "calendar": calendar,
         "content_nodes": content_nodes,
         "content_count": len(snapshot.content_nodes),
-        "content_notice": ("Some course folders could not be checked. Previously saved files are kept; refresh again to retry."
+        "content_notice": (('File links are ready. File sizes are still being checked.' if snapshot.completeness.get('content_links') else
+                            'Showing available files while checking for changes. Saved files can be opened and searched now.')
+                           if _live_snapshot is not None and not snapshot.files_indexed else
+                           "Some course folders could not be checked. Previously saved files are kept; refresh again to retry."
                            if snapshot.content_cache.get("stats", {}).get("incomplete_courses") else ""),
         "build": build_info(),
-        "content_loaded": include_content and bool(snapshot.files_indexed),
+        "content_loaded": bool(include_content),
         "revision": _live_revision,
         "partial": _live_snapshot is not None or bool(snapshot.errors) or not snapshot.files_indexed,
         "files_indexed": bool(snapshot.files_indexed),

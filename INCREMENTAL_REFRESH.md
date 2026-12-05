@@ -31,6 +31,10 @@ The sign-in worker verifies the school account, selects its profile, then loads 
 
 Deterministic logout/restart/login tests verify that two unchanged source items need just one compact inventory request, with zero detail/attachment requests. Additional tests cover changed/new content, removal confirmation across a second logout, account/school isolation, corruption, and explicit removal. These are synthetic request-count tests, not new live-school timings.
 
+## Staged Contents availability — 5 December 2026
+
+The first dashboard stage includes only the verified school/account’s cached content, restricted to available courses and the active load scope. Reconciled links are published before metadata probes; size results publish in batches of 128 distinct URLs. A loaded Contents response describes the current revision even when indexing is incomplete, so lazy loading does not repeatedly request the same partial index. Cancellation restores the persisted snapshot.
+
 ## Validation
 
 ### Startup and navigation follow-up — 28 November 2026

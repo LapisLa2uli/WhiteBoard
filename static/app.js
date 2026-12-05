@@ -1954,7 +1954,7 @@ function contentsBody() {
   const hint = !nodes.length
     ? `<p class="empty">${!state.content_loaded && state.files_indexed ? "Loading saved files…" : state.files_indexed
       ? "No course files were found in this filter."
-      : (loading || state.content_indexing) ? "Files are still being indexed. This page updates when indexing finishes."
+      : (loading || state.content_indexing) ? "Checking course files. Links will appear here as they become available, before size checking finishes."
       : "File indexing is incomplete. Use Refresh to finish loading your files."}</p>`
     : "";
   if (contentsMode === "folder") return hint + folderView(courses, nodes);

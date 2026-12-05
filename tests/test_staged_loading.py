@@ -2,11 +2,56 @@ import unittest
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
-from blackboard.models import Snapshot, Course
+from blackboard.models import Snapshot, Course, ContentNode
 import present
 
 
 class StagedLoadingTests(unittest.TestCase):
+    def test_cached_files_available_before_reconciliation_and_account_bound(self):
+        from blackboard.incremental import restore_visible_content
+        from test_incremental import Session, item, run, CID
+        session = Session([item(1)])
+        saved = run(session)
+        fresh = Snapshot(user_id=saved.user_id, courses=saved.courses)
+        restore_visible_content(session, fresh, Snapshot.from_dict(saved.to_dict()))
+        self.assertEqual(len(fresh.content_nodes), len(saved.content_nodes))
+        self.assertFalse(fresh.files_indexed)
+        for change in ('user', 'origin', 'scope'):
+            fresh = Snapshot(user_id=saved.user_id, courses=saved.courses)
+            if change == 'user': fresh.user_id = 'another-user'
+            if change == 'origin': session.base_url = 'https://other.example'
+            if change == 'scope': fresh.sync_scope = 'unselected-course'
+            restore_visible_content(session, fresh, saved)
+            self.assertEqual(fresh.content_nodes, [])
+            session.base_url = 'https://school.example'
+
+    def test_links_published_before_sizes_and_partial_index_is_loadable(self):
+        from test_incremental import Session, item, run
+        from unittest.mock import Mock
+        session = Session([item(1), item(2)])
+        stages = []
+        def metadata(paths):
+            self.assertIn('file_links', stages)
+            return dict.fromkeys(paths, 123)
+        session.get_file_metadata_many = metadata
+        def stage(snapshot, name):
+            stages.append(name)
+            self.assertEqual(len(snapshot.content_nodes), 2)
+            self.assertFalse(snapshot.files_indexed)
+            if name == 'file_links':
+                self.assertFalse(any(n.size_known for n in snapshot.content_nodes))
+            present.publish_stage(snapshot)
+            try:
+                result = present.build_state(include_content=True)
+                self.assertTrue(result['content_loaded'])
+                self.assertEqual(len(result['content_nodes']), 2)
+                self.assertIn('sizes', result['content_notice'])
+            finally:
+                present.publish_stage(None)
+        result = run(session, on_stage=stage)
+        self.assertEqual(stages, ['file_links', 'file_sizes'])
+        self.assertTrue(all(n.size_bytes == 123 for n in result.content_nodes))
+
     def test_checkpoint_survives_restart_without_replacing_complete_cache(self):
         import data
         import blackboard.store as storage

@@ -1,3 +1,7 @@
+# Current refresh policy — 5 December 2026
+
+Successful content checks no longer expire after 24 hours. Every refresh still checks the compact inventory; matching revisions reuse saved content, attachment links, and known sizes across days. Full refresh, parser changes, changed/missing revisions, and failed-check retries still revalidate. Unknown file sizes may retry daily independently of content discovery. Schools that replace a file without changing its content revision require Full refresh to detect that replacement. Older validation sections below describe the policy at the time of those runs.
+
 # Incremental course refresh
 
 Implemented after the published 0.4.0 release. The release assets have not been changed.

@@ -143,10 +143,17 @@ class IncrementalTests(unittest.TestCase):
         self.assertEqual(len(third.content_nodes), 2)
         self.assertFalse(third.completeness['files'])
 
-    def test_full_and_daily_revalidation(self):
+    def test_full_refresh_revalidates_but_next_day_and_month_reuse(self):
         s = Session([item(1)])
         first = run(s)
-        for kwargs in ({'full': True}, {'now': NOW + timedelta(days=1)}):
+        for days in (1, 2, 30, 365):
+            s.calls.clear()
+            refreshed = run(s, Snapshot.from_dict(first.to_dict()), now=NOW + timedelta(days=days))
+            self.assertEqual(refreshed.content_cache['stats']['fetched'], 0)
+            self.assertEqual(refreshed.content_cache['stats']['reused'], 1)
+            self.assertEqual(len(s.calls), 1)
+            self.assertIn('fields=', s.calls[0])
+        for kwargs in ({'full': True},):
             s.calls.clear()
             refreshed = run(s, first, **kwargs)
             self.assertEqual(refreshed.content_cache['stats']['fetched'], 1)

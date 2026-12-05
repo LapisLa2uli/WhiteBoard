@@ -14,7 +14,6 @@ from blackboard.models import ContentNode
 
 VERSION = 1
 PARSER_VERSION = 3
-REVALIDATE_AFTER = timedelta(days=1)
 FIELDS = 'id,parentId,created,modified,hasChildren'
 MAX_ITEMS = 5000
 MAX_PAGES = 30
@@ -26,10 +25,11 @@ def _check(session):
         check()
 
 
-def _fresh(value, now):
+def _verified(value):
+    """Successful checks remain reusable while the manifest revision matches."""
     try:
         dt = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
-        return timedelta(0) <= now - dt < REVALIDATE_AFTER
+        return dt.tzinfo is not None
     except (TypeError, ValueError):
         return False
 
@@ -225,7 +225,7 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
     cache = {'version': VERSION, 'origin': origin, 'user_id': snapshot.user_id,
              'courses': deepcopy(old_courses)}
     compact = {c.id: not full and old_courses.get(c.id, {}).get('parser_version') == PARSER_VERSION and bool(old_courses.get(c.id)) and
-               _fresh(old_courses[c.id].get('checked'), now) for c in courses}
+               _verified(old_courses[c.id].get('checked')) for c in courses}
     session._tell('Checking course content for changes…', .34)
     inventories = _inventory(session, [c.id for c in courses], compact)
     stats = dict(reused=0, fetched=0, removed=0, pending_removal=0, incomplete_courses=0)
@@ -268,7 +268,7 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
                 stats['reused'] += 1
                 continue
             if (compact[cid] and record and rev is not None and record.get('revision') == rev
-                    and _fresh(record.get('checked'), now)):
+                    and _verified(record.get('checked'))):
                 stats['reused'] += 1
                 continue
             details.append((cid, iid, item))

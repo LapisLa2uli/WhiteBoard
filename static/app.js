@@ -2601,7 +2601,7 @@ function settingsView() {
       <button class="text-btn" id="reset-deadline-colors">Reset deadline colors</button></div>
     <details class="card"><summary>Course colors (${state.courses.length})</summary><p class="muted">Choose a course color.</p>${courseColors}</details>
     ${state.courses.some((course) => course.custom) ? '<button class="text-btn" id="reset-course-colors">Reset course colors</button>' : ""}
-    <h3>Storage and refresh</h3><div class="card"><p>Saved data stays on this computer. Sign out to choose whether to keep an offline dashboard and a file index for faster next sign-in. Clear both choices to remove both copies.</p><p class="muted">Refresh loads deadlines first, then grades and files. Unchanged files reuse saved details. File details are rechecked daily; Full refresh rechecks them now. A failed refresh preserves the previous saved copy.</p><button class="outline-btn" id="full-refresh" ${loading ? "disabled" : ""}>Full refresh</button></div>
+    <h3>Storage and refresh</h3><div class="card"><p>Saved data stays on this computer. Sign out to choose whether to keep an offline dashboard and a file index for faster next sign-in. Clear both choices to remove both copies.</p><p class="muted">Refresh loads deadlines first, then grades and files. Unchanged files reuse saved details. Unchanged revisions stay cached across days. Full refresh rechecks all file details. A failed refresh preserves the previous saved copy.</p><button class="outline-btn" id="full-refresh" ${loading ? "disabled" : ""}>Full refresh</button></div>
     <label class="row"><input id="motion-effects" type="checkbox" ${state.motion_effects ? "checked" : ""}/>Enable decorative ripple effects</label>
     ${colorDialog ? colorModal() : ""}
 `;

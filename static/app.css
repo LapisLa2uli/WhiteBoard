@@ -412,3 +412,9 @@ summary { cursor:pointer; padding:8px 0; font-weight:600; }
 }
 .folder-link { border: 0; background: transparent; color: inherit; font: inherit; text-align: left; padding: 0; cursor: pointer; }
 .folder-link:focus-visible { outline: 2px solid var(--accent, #536dfe); outline-offset: 3px; }
+@media (max-width: 1050px) {
+  .topbar { flex-wrap: wrap; }
+  .primary-nav { order: 1; flex: 1 0 100%; flex-wrap: wrap; overflow: visible; gap: 2px; }
+  .primary-nav .nav-btn .label { display: inline; }
+  .primary-nav .nav-btn { padding: 7px 9px; }
+}

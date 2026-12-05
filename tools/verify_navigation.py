@@ -136,5 +136,13 @@ with sync_playwright() as p:
  page.locator('[data-select="doc"] input').click()
  assert 'Nothing is selected.' in page.locator('#contents-root').inner_text()
  print('Selected items: cross-course selection, four sort keys, reverse order, search, folder browsing, Back and removal passed',flush=True)
+ for width,height in [(800,600),(640,480),(1280,840)]:
+  page.set_viewport_size({'width':width,'height':height})
+  assert page.locator('nav.primary-nav').evaluate('(n)=>n.scrollWidth<=n.clientWidth+1')
+  for button in page.locator('nav.primary-nav button').all():
+   box=button.bounding_box(); assert box and box['x']>=0 and box['x']+box['width']<=width
+  page.locator('nav [data-go="/settings"]').click()
+  page.get_by_role('heading',name='Settings',exact=True).wait_for()
+ print('Narrow navigation: every primary button visible at 640, 800 and 1280 pixels',flush=True)
  assert not errors,errors
  b.close()

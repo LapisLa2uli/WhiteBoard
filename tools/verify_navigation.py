@@ -16,6 +16,9 @@ with sync_playwright() as p:
  assignment.description='Read the handout.\nWrite an explanation.';assignment.details_available=true;assignment.attachments=[{name:'Rubric.pdf',url:'https://school.example/rubric.pdf'}];
  const nodes=[{id:'folder',name:'Exercises',kind:'folder',course_id:'c'},{id:'pdf',parent_id:'folder',course_id:'c',name:'Practice.pdf',kind:'file',extension:'pdf',url:'https://school.example/file',size_label:'2 KB',date:'Today',date_ts:20},{id:'doc',course_id:'art',name:'Another.docx',kind:'file',extension:'docx',url:'https://school.example/doc',size_label:'1 KB',date:'Yesterday',date_ts:10}];
  const fixture={has_snapshot:true,auth_required:false,assignments:[assignment],calendar:[assignment],home_due:[assignment],home_grades:[],courses:[course,{id:'art',name:'Art',fill:'#eef',ink:'#227'}],graded:[],pending:[],score_lines:[],course_pages:{},content_nodes:[],revision:1,content_loaded:false,files_indexed:false,partial:true,page_opener:'builtin',base_url:'https://school.example',job:{error:''}};
+ const grade={id:'grade',course_id:'c',course:'Math',title:'Practice',label:'8 / 10',note:'Good explanation',url:assignment.url,open_label:'Open in Blackboard',due:'Posted today',deadline:'Due today',fill:'#eef'};
+ fixture.graded=[grade,{...grade,id:'exam',title:'Exam',note:'',url:'https://school.example/webapps/bb-mygrades-BBLEARN/myGrades?course_id=c',open_label:'Open course grades'}];
+ fixture.pending=[{...grade,id:'pending',title:'Pending essay',label:'Submitted',note:'',url:'https://school.example/pending'}];
  window.chrome.webview={addEventListener(_,cb){this.receive=cb},postMessage(raw){const {id,path,body}=JSON.parse(raw);window.calls.push({path,body});let result={};
  if(path==='/api/state') result=window.signed?fixture:{has_snapshot:false,base_url:'https://school.example'};
  if(path==='/api/login')window.signed=true;
@@ -59,6 +62,21 @@ with sync_playwright() as p:
  assert page.locator('#cal-period').inner_text()==week_title
  assert page.locator('[data-cal-mode="list"]').get_attribute('aria-pressed')=='true'
  print('Calendar: all four view/timeframe combinations and period navigation passed',flush=True)
+ page.locator('nav [data-go="/grades"]').click()
+ page.get_by_role('button',name='Open in Blackboard: Practice',exact=True).click()
+ assert page.evaluate("window.calls.filter(c=>c.path==='/api/open').at(-1).body.url")=='https://school.example/assignment'
+ page.get_by_role('button',name='Open in Blackboard: Pending essay',exact=True).focus()
+ page.keyboard.press('Enter')
+ page.wait_for_function("window.calls.filter(c=>c.path==='/api/open').at(-1).body.url==='https://school.example/pending'")
+ page.get_by_role('button',name='Open course grades: Exam',exact=True).click()
+ assert '/webapps/bb-mygrades-BBLEARN/myGrades?' in page.evaluate("window.calls.filter(c=>c.path==='/api/open').at(-1).body.url")
+ before_feedback=page.evaluate("window.calls.filter(c=>c.path==='/api/open').length")
+ page.get_by_role('button',name='View feedback',exact=True).click()
+ page.get_by_text('Good explanation',exact=True).wait_for()
+ page.locator('#close-feedback').click()
+ assert page.evaluate("window.calls.filter(c=>c.path==='/api/open').length")==before_feedback
+ assert page.evaluate('location.hash')=='#/grades'
+ print('Grades: graded/pending Blackboard links, keyboard opening, course-grades fallback and separate feedback passed',flush=True)
  page.locator('nav [data-go="/assignments"]').click()
  page.locator('article.assign[data-go="/assignments/a"]').first.click()
  page.get_by_text('Read the handout.', exact=False).wait_for()

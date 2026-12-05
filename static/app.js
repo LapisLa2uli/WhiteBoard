@@ -2682,9 +2682,10 @@ function assignCard(item, withActions) {
 
 function gradeCard(grade) {
   const button = grade.note ? `<button class="text-btn" data-feedback="${escapeAttr(grade.id)}">View feedback</button>` : "";
+  const open = grade.url ? `<button class="text-btn with-icon" type="button" data-open="${escapeAttr(grade.url)}" data-title="${escapeAttr(grade.title)}" aria-label="${escapeAttr((grade.open_label || 'Open in Blackboard') + ': ' + grade.title)}">${openSvg()}<span>${escapeHtml(grade.open_label || "Open in Blackboard")}</span></button>` : "";
   return `<article class="card row" style="background:${grade.fill}">
-    <div data-go="/courses/${encodeURIComponent(grade.course_id)}"><strong>${escapeHtml(grade.title)}</strong><div class="muted">${escapeHtml(grade.course)} · ${escapeHtml(grade.due)}</div><div class="muted">${escapeHtml(grade.deadline || "Deadline unavailable")}</div></div>
-    <span class="spacer"></span><div><strong>${escapeHtml(grade.label)}</strong>${button}</div>
+    <div><strong>${escapeHtml(grade.title)}</strong><div class="muted"><span data-go="/courses/${encodeURIComponent(grade.course_id)}">${escapeHtml(grade.course)}</span> · ${escapeHtml(grade.due)}</div><div class="muted">${escapeHtml(grade.deadline || "Deadline unavailable")}</div></div>
+    <span class="spacer"></span><div><strong>${escapeHtml(grade.label)}</strong>${open}${button}</div>
   </article>`;
 }
 

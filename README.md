@@ -55,6 +55,8 @@ Calendar has independent **View: List / Calendar** and **Timeframe: Week / Month
 
 Grades are grouped by course. **Sort grades by** orders each course’s graded/pending list by name, course, or deadline in either direction. The default is newest deadline first. Missing deadlines stay last; posted dates are shown separately and are never used as substitute deadlines. Your selection lasts for the current session and works with search, course filters, and pagination.
 
+Use **Open in Blackboard** on a graded or pending entry to open its assignment using your preferred browser setting. If no assignment link is available, **Open course grades** opens that course’s Blackboard grades page. Feedback remains available separately.
+
 ## Refreshing course content
 
 Contents opens each indexed file's original URL, including Blackboard attachment downloads and embedded PDFs.

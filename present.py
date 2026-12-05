@@ -28,9 +28,11 @@ from blackboard.api import (
     grade_note,
     grade_page_groups,
     local_event_date,
+    mygrades_path,
     normalize_calendar_assignments,
     recent_grades,
     upcoming,
+    work_launch_url,
 )
 from blackboard.models import Snapshot
 from blackboard.store import load_settings
@@ -268,6 +270,12 @@ def _build_state(snapshot: Snapshot | None = None, *, google_status: str = "", i
             matches = grade_titles.get((grade.course_id, " ".join(grade.title.casefold().split())), [])
             assignment = matches[0] if len(matches) == 1 else None
         deadline = assignment.due_at if assignment else None
+        base_url = str(settings.get("base_url") or "").rstrip("/")
+        assignment_url = assignment.blackboard_url if assignment else ""
+        if assignment and not assignment_url and assignment.content_id and base_url:
+            assignment_url = work_launch_url(base_url, course_id=assignment.course_id,
+                                            content_id=assignment.content_id, handler=assignment.content_handler)
+        url = assignment_url or (base_url + mygrades_path(grade.course_id) if base_url and grade.course_id else "")
         return {
             "id": grade.id,
             "title": grade.title,
@@ -278,6 +286,8 @@ def _build_state(snapshot: Snapshot | None = None, *, google_status: str = "", i
             "fill": subject_fill(grade.course_id),
             "ink": subject_ink(grade.course_id),
             "assignment_id": grade.assignment_id,
+            "url": url,
+            "open_label": "Open in Blackboard" if assignment_url else "Open course grades",
             "due": "Posted " + format_dt(grade.posted_at, with_time=False) if grade.posted_at else "Posted date unavailable",
             "deadline": "Due " + format_dt(deadline, with_time=False) if deadline else "Deadline unavailable",
             "deadline_ts": int(_as_utc(deadline).timestamp()) if deadline else 0,

@@ -546,6 +546,7 @@ def _launch_target(body: dict) -> tuple[str, str]:
         _match_content_by_title,
         browser_open_url,
         content_id_for_work,
+        mygrades_path,
         work_launch_url,
     )
     from present import load_snapshot
@@ -556,6 +557,12 @@ def _launch_target(body: dict) -> tuple[str, str]:
     item_id = str(body.get("id") or "")
     explicit = str(body.get("url") or "")
     title = str(body.get("title") or "")
+    # Grade rows without a coursework link open their known course grade page.
+    # Preserve that destination instead of treating it as an assignment URL.
+    if explicit and not item_id:
+        for course in snapshot.courses:
+            if explicit == base.rstrip("/") + mygrades_path(course.id):
+                return explicit, title or course.name
     # Indexed resources already carry their exact file/page URL. Running these
     # through the coursework resolver can replace attachment URLs with /ultra.
     node = next((n for n in snapshot.content_nodes if

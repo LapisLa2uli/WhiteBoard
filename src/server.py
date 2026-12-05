@@ -1138,6 +1138,8 @@ def _session_status():
 
 def handle(path: str, body: dict | None = None) -> dict:
     """Answer one window request. Nothing listens on a network port."""
+    if body is not None and not isinstance(body, dict):
+        raise ValueError('Action data must be an object.')
     payload = body if isinstance(body, dict) else {}
     route = str(path or "").split("?", 1)[0]
     if len(route) > 80 or len(json.dumps(payload)) > 1024 * 1024:
@@ -1146,6 +1148,19 @@ def handle(path: str, body: dict | None = None) -> dict:
         if field in payload and (not isinstance(payload[field], list) or len(payload[field]) > 10000
                                  or any(not isinstance(item, str) or len(item) > 512 for item in payload[field])):
             raise ValueError('Invalid item selection.')
+    schemas = {
+        '/api/login': {'username': (str, 512), 'password': (str, 4096), 'base_url': (str, 2048), 'interactive': (bool, 0)},
+        '/api/open': {'url': (str, 16384), 'title': (str, 2048), 'id': (str, 512)},
+        '/api/refresh': {'full': (bool, 0), 'retry_failed': (bool, 0)},
+        '/api/logout': {'keep_offline': (bool, 0), 'keep_crawl_cache': (bool, 0)},
+        '/api/course': {'id': (str, 512)},
+        '/api/cancel': {'id': (str, 512)},
+        '/api/storage/clear': {'account': (str, 64)},
+        '/api/assignments': {'action': (str, 80)},
+    }
+    for field, (kind, maximum) in schemas.get(route, {}).items():
+        if field in payload and (not isinstance(payload[field], kind) or (maximum and len(payload[field]) > maximum)):
+            raise ValueError(f'Invalid {field} for this action.')
     if route == "/api/session":
         return _session_status()
     if route == '/api/storage':

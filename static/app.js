@@ -2334,7 +2334,10 @@ function contentsOpenFolder(parentKey, childKey) {
 }
 
 function rememberContentsLocation() {
+  const focused = document.activeElement?.dataset || {};
+  const focusAction = ['contentsOpen', 'expand', 'reveal'].find(key => focused[key]);
   const location = {path:[...contentsPath], mode:contentsMode, expanded:[...contentsExpanded],
+    focus: focusAction ? {action: focusAction, key: focused[focusAction]} : null,
     query:query.contents, onlySelected:contentsOnlySelected, here:contentsSearchHere,
     courseMode:contentsCourseMode, courseIds:[...contentsCourseIds], sort:{...contentsSort},
     pages:Object.fromEntries(Object.entries(pages).filter(([key]) => key.startsWith('contents-')))};
@@ -2355,7 +2358,7 @@ function contentsBack() {
   Object.keys(pages).filter(key => key.startsWith('contents-')).forEach(key => { delete pages[key]; });
   Object.assign(pages, previous.pages);
   paintPage();
-  focusContentsItem(leaving);
+  focusContentsItem(previous.focus?.key || leaving, previous.focus?.action || 'contentsOpen');
 }
 
 function focusContentsItem(key, action = 'contentsOpen') {

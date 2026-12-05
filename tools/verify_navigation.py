@@ -26,6 +26,8 @@ with sync_playwright() as p:
  if(path==='/api/content')result={content_nodes:nodes,content_loaded:true,revision:1};
  if(path==='/api/course')result={course_pages:{c:{upcoming:[assignment],grades:[]}}};
  if(path==='/api/open')result={ok:true};
+ if(path==='/api/storage')result={profiles:[{id:'a'.repeat(64),current:true,categories:[{id:'course_data',label:'Saved course data',bytes:2048,updated:'2026-12-05T10:00:00Z'}]}]};
+ if(path==='/api/storage/clear')result={profiles:[]};
  queueMicrotask(()=>this.receive({data:{id,body:result}}));}};
  ''')
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -144,5 +146,28 @@ with sync_playwright() as p:
   page.locator('nav [data-go="/settings"]').click()
   page.get_by_role('heading',name='Settings',exact=True).wait_for()
  print('Narrow navigation: every primary button visible at 640, 800 and 1280 pixels',flush=True)
+ page.evaluate('pollGen++;loading=null;busy=false;paintPage()')
+ page.locator('#inspect-storage').click()
+ page.get_by_text('Current account',exact=True).click()
+ assert '2.0 KB' in page.locator('#page-body').inner_text()
+ page.locator('[data-clear-storage]').click()
+ assert page.locator('#confirm-clear-storage').is_visible()
+ page.locator('#cancel-clear-storage').click()
+ assert not page.evaluate("window.calls.some(c=>c.path==='/api/storage/clear')")
+ page.evaluate("loading={kind:'refresh'};state.content_health={complete:false,stats:{reused:3,incomplete_courses:1},courses:[{id:'c',name:'Math',reasons:['Blackboard denied access.']}]};route='/contents';contentsOnlySelected=false;contentsMode='tree';contentsExpanded=new Set();query.contents='';paintPage()")
+ page.get_by_text('Refresh coverage needs attention',exact=True).click()
+ assert 'Blackboard denied access.' in page.locator('#page-body').inner_text()
+ assert page.locator('#retry-failed-courses').is_disabled()
+ page.locator('[data-expand="course:c"]').focus();page.keyboard.press('Enter')
+ page.locator('[data-expand="folder"]').focus();page.keyboard.press('Space')
+ page.locator('[data-row-id="pdf"] .name').wait_for()
+ page.locator('#contents-back').focus();page.keyboard.press('Enter')
+ assert page.evaluate('document.activeElement.dataset.expand')=='folder'
+ page.evaluate("contentsMode='columns';contentsPath=[];paintPage()")
+ page.locator('button[data-contents-open="course:c"]').focus();page.keyboard.press('Enter')
+ page.locator('button[data-contents-open="folder"]').focus();page.keyboard.press('Space')
+ page.locator('[data-row-id="pdf"] .name').wait_for()
+ print('Storage confirmation, course health and keyboard Tree/Columns navigation passed',flush=True)
+
  assert not errors,errors
  b.close()

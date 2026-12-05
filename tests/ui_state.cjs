@@ -17,6 +17,15 @@ vm.runInContext(`applyAssignmentUpdates([{id:'a',status:'todo',manual:false,igno
 assert.equal(vm.runInContext('state.home_due.length',c),1);
 assert.equal(vm.runInContext('state.home_due[0].ignored',c),false);
 console.log('UI regression: badge, mark/undo, ignore/restore passed.');
+vm.runInContext(`state.assignments[0].description='Read <script>alert(1)</script>\\nWrite an essay.';state.assignments[0].attachments=[{name:'Rubric <one>',url:'https://school.example/rubric.pdf?a=1&b=2'}]`,c);
+const detail=vm.runInContext('assignmentView("a")',c);
+assert(detail.includes('Instructions'));
+assert(detail.includes('Files and links'));
+assert(detail.includes('&lt;script&gt;'));
+assert(!detail.includes('<script>'));
+assert(detail.includes('Rubric &lt;one&gt;'));
+assert(detail.includes('data-open="https://school.example/rubric.pdf?a=1&amp;b=2"'));
+console.log('Assignment details: instructions, resource links and escaped markup passed.');
 vm.runInContext(`
 state.content_nodes=[{id:'folder',name:'Week 1',course_id:'c',kind:'folder'},{id:'file',name:'Notes.pdf',course_id:'c',parent_id:'folder',kind:'file'}];
 contentIndex=null;

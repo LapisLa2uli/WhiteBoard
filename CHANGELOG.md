@@ -7,6 +7,7 @@ headings below. Packaging and GitHub Releases copy this text.
 ## [Unreleased]
 
 ### Added features
+- Assignment details show instructions and links to embedded files, attachments, and other resources.
 - Browse and search saved course files while refresh runs. Newly discovered links appear before file sizes finish loading.
 - Blackboard links can automatically enter your verified credentials in a separate Chrome or Edge browser window. Credentials are protected by your operating system; signing out or disabling automatic browser sign-in removes them. School MFA and other sign-in providers may still need your input.
 - External Blackboard links check the browser’s school session automatically. Already signed in? The page opens directly. Otherwise, Blackboard continues to the requested page after sign-in, replacing the reminder popup and snooze.

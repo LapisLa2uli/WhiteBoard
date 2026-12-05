@@ -1603,7 +1603,13 @@ function assignmentView(id) {
   return `<button class="text-btn" data-go="${back}">${backLabel}</button>
     <h2>${escapeHtml(item.title)}</h2>
     ${assignCard(item, true)}
-    ${item.description ? `<div class="card"><p class="muted">Description</p><p>${escapeHtml(item.description)}</p></div>` : ""}`;
+    <section class="card"><h3>Instructions</h3>${item.description
+      ? `<div style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(item.description)}</div>`
+      : `<p class="muted">${!item.details_available && (loading || state.partial)
+        ? 'Assignment details are still loading. You can open the assignment in Blackboard now.'
+        : 'No description was available in the saved course content. Open Blackboard for the full assignment.'}</p>`}</section>
+    ${(item.attachments || []).length ? `<section class="card"><h3>Files and links</h3><ul>${item.attachments.map(file =>
+      `<li><button class="text-btn" data-open="${escapeAttr(file.url)}" data-title="${escapeAttr(file.name)}">${openSvg()} ${escapeHtml(file.name)}</button></li>`).join('')}</ul></section>` : ''}`;
 }
 
 function gradesView() {

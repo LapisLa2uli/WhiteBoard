@@ -220,6 +220,7 @@ def _build_state(snapshot: Snapshot | None = None, *, google_status: str = "", i
     ignored_keys = _setting_keys(settings, "ignored_assignments")
     history_cutoff = _history_cutoff_ts(settings)
     assignments = []
+    from blackboard.assignment_details import assignment_details
     for item in snapshot.assignments:
         due_local = _as_utc(item.due_at).astimezone() if item.due_at else None
         due_ts = int(due_local.timestamp()) if due_local else 0
@@ -237,7 +238,7 @@ def _build_state(snapshot: Snapshot | None = None, *, google_status: str = "", i
                 "base_status": item.status or "todo",
                 "manual": manual,
                 "ignored": ignored,
-                "description": item.description,
+                **assignment_details(snapshot, item, settings.get('base_url', '')),
                 "countdown": format_countdown(item.due_at),
                 "border": deadline_border(item.due_at),
                 "fill": subject_fill(item.course_id),

@@ -47,6 +47,8 @@ Signing out stops the current refresh and clears its progress, partial dashboard
 
 After entering your credentials, press Return (Enter) or click **Sign in**. Sign-in displays progress and a Cancel button even when a previous dashboard is saved. Once the first dashboard stage is ready, it opens while the remaining content loads in the background.
 
+Assignment details show readable instructions plus clickable embedded files and resource links from saved course content. Details update as content is refreshed; the Blackboard button remains available when a description is not provided.
+
 Home separates this week's assignments and events into their own lists. Entries whose submission type is still being verified appear under **Checking type** until refresh confirms their type. Course filters apply to all three lists.
 
 Events leave Home at their scheduled start time (midnight for all-day events). The open dashboard updates automatically; event history remains in Calendar and overdue assignments stay visible.

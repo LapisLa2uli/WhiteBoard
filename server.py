@@ -599,6 +599,14 @@ def _launch_target(body: dict) -> tuple[str, str]:
         parsed = urlparse(target)
         if parsed.scheme in {'https', 'http'} and not parsed.username and not parsed.password:
             return target, title or node.display_name()
+    if explicit and not item_id:
+        # Instruction links can be outside the file index. Preserve their full
+        # destination rather than interpreting them as assignment launch URLs.
+        from blackboard.assignment_details import assignment_details
+        for work in snapshot.assignments:
+            for link in assignment_details(snapshot, work, base)['attachments']:
+                if link['url'] == explicit:
+                    return explicit, title or link['name']
     assignment = snapshot.assignment_by_id(item_id) if item_id else None
     if assignment is None and explicit:
         assignment = next((item for item in snapshot.assignments if item.blackboard_url == explicit), None)

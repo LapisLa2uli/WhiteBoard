@@ -365,6 +365,14 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
         _merge_parallel_html(session, [b for b in built if states[b[0]]['dirty']])
     _check(session)
     snapshot.content_nodes = [n for _, _, nodes in built for n in nodes]
+    # Publish the new raw bodies and attachment groups alongside their links.
+    # Do not claim a completed index or overwrite the saved snapshot yet.
+    preview = deepcopy(cache)
+    for cid, state in states.items():
+        preview['courses'][cid] = {'records': {
+            iid: {**deepcopy(record), 'nodes': [n.to_dict() for n in state['groups'][iid]]}
+            for iid, record in state['records'].items()}}
+    snapshot.content_cache = preview
     snapshot.completeness['content_links'] = all(s['complete'] for s in states.values())
     if on_stage:
         on_stage(snapshot, 'file_links')

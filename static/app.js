@@ -505,6 +505,7 @@ function onClick(event) {
   const contentsModeBtn = source.closest("[data-contents-mode]");
   if (contentsModeBtn) {
     rememberContentsLocation();
+    contentsOnlySelected = false;
     contentsMode = contentsModeBtn.dataset.contentsMode;
     persistSettings({ contents_view_mode: contentsMode });
     paintPage();
@@ -545,12 +546,20 @@ function onClick(event) {
     if (contentsSort.key === key) contentsSort.dir = -contentsSort.dir;
     else contentsSort = { key, dir: 1 };
     pages["contents-search"] = 0;
+    pages["contents-selected"] = 0;
     paintContentsRoot();
     return;
   }
   if (source.closest("#contents-view-selected")) {
     rememberContentsLocation();
     contentsOnlySelected = !contentsOnlySelected;
+    if (contentsOnlySelected) {
+      query.contents = "";
+      contentsSearchHere = false;
+      contentsCourseMode = "all";
+      contentsCourseIds.clear();
+      pages["contents-selected"] = 0;
+    }
     paintPage();
     return;
   }
@@ -686,9 +695,9 @@ function onInput(event) {
   if (event.target.id === "contents-search") {
     query.contents = event.target.value;
     if (!query.contents.trim()) contentsSearchHere = false;
-    contentsOnlySelected = false;
     paintContentsSearchControls();
     pages["contents-search"] = 0;
+    pages["contents-selected"] = 0;
     clearTimeout(searchTimer); searchTimer = setTimeout(paintContentsRoot, 120);
     return;
   }
@@ -1857,14 +1866,14 @@ function contentsView() {
       <button class="outline-btn" id="contents-back" type="button" ${contentsHistory.length ? '' : 'disabled'}>Back</button>
       ${["tree", "folder", "columns"].map((mode) => {
         const label = mode[0].toUpperCase() + mode.slice(1);
-        return `<button class="${contentsMode === mode ? "fill-btn" : "outline-btn"}" data-contents-mode="${mode}">${label}</button>`;
+        return `<button class="${!contentsOnlySelected && contentsMode === mode ? "fill-btn" : "outline-btn"}" data-contents-mode="${mode}" aria-pressed="${!contentsOnlySelected && contentsMode === mode}">${label}</button>`;
       }).join("")}
+      <button class="${contentsOnlySelected ? "fill-btn" : "outline-btn"}" id="contents-view-selected" type="button" aria-pressed="${contentsOnlySelected}">Selected items</button>
     </div>
     <div class="row" style="margin-top:8px">
       <button class="fill-btn" id="contents-download" type="button" ${hasDownloadSelection() ? "" : "disabled"}>Download</button>
       <button class="outline-btn" id="contents-open-selected" type="button" ${contentsSelected.size ? "" : "disabled"}>Open</button>
-      <button class="outline-btn ${contentsOnlySelected ? "fill-btn" : ""}" id="contents-view-selected" type="button">View currently selected</button>
-      <span class="muted" id="contents-note">${escapeHtml(contentsNote || (contentsSelected.size ? `${contentsSelected.size} selected` : "Select files to download or open. Shift-click or drag to select a section."))}</span>
+      <span class="muted" id="contents-note">${escapeHtml(contentsNote || contentsSelectionSummary())}</span>
     </div>
     <div class="contents-search-line">
       <div class="contents-search-box">
@@ -1878,8 +1887,8 @@ function contentsView() {
 
 function contentsSearchControls() {
   if (!query.contents.trim()) return "";
-  const courses = shownCourses();
-  return `<button class="outline-btn ${contentsSearchHere ? "fill-btn" : ""}" id="contents-search-here" type="button" aria-pressed="${contentsSearchHere}">Only this folder</button>
+  const courses = contentsOnlySelected ? (state.courses || []) : shownCourses();
+  return `${contentsOnlySelected ? "" : `<button class="outline-btn ${contentsSearchHere ? "fill-btn" : ""}" id="contents-search-here" type="button" aria-pressed="${contentsSearchHere}">Only this folder</button>`}
     <details class="search-course-filter" ${contentsCourseMode !== "all" ? "open" : ""}><summary>Course filter</summary>
       <label for="contents-course-mode">Search courses</label>
       <select id="contents-course-mode">
@@ -1902,6 +1911,7 @@ function clearContentsSearch() {
   if (query.contents) rememberContentsLocation();
   clearTimeout(searchTimer);
   query.contents = ""; contentsSearchHere = false; pages["contents-search"] = 0;
+  pages["contents-selected"] = 0;
   const input = document.getElementById("contents-search");
   if (input) { input.value = ""; input.focus(); }
   paintContentsSearchControls(); paintContentsRoot();
@@ -1946,9 +1956,9 @@ function nodesForCourses(courses) {
 }
 
 function contentsBody() {
+  if (contentsOnlySelected) return selectedContentsView(state.courses || [], state.content_nodes || []);
   const courses = shownCourses();
   const nodes = nodesForCourses(courses);
-  if (contentsOnlySelected) return selectedContentsView(courses, nodes);
   const needle = (query.contents || "").trim();
   if (needle) return contentsSearchView(courses, nodes, needle);
   if (!courses.length) return `<p class="empty">No courses in this filter.</p>`;
@@ -2042,9 +2052,12 @@ function contentsSearchView(courses, nodes, needle) {
       node,
     };
   });
-  const items = sortSearchHits(courseHits.concat(fileHits));
-  if (!items.length) return `<p class="empty">No contents match this search and course filter.</p>`;
-  const key = "contents-search";
+  return contentsResults(courseHits.concat(fileHits), "contents-search", "No contents match this search and course filter.");
+}
+
+function contentsResults(hits, key, emptyMessage) {
+  const items = sortSearchHits(hits);
+  if (!items.length) return `<p class="empty">${escapeHtml(emptyMessage)}</p>`;
   const size = pageSize;
   const page = Math.min(pages[key] || 0, Math.max(0, Math.ceil(items.length / size) - 1));
   pages[key] = page;
@@ -2053,7 +2066,7 @@ function contentsSearchView(courses, nodes, needle) {
     const reveal = item.kind === "folder" ? `data-reveal="${escapeAttr(item.key)}"` : 'data-file-activate';
     const selected = item.node && (item.node.kind === "folder" ? folderSelected(item.node) : contentsSelected.has(item.node.id));
     const check = item.node
-      ? `<label data-select="${escapeAttr(item.node.id)}"><input type="checkbox" ${selected ? "checked" : ""} /></label>`
+      ? `<label data-select="${escapeAttr(item.node.id)}"><input type="checkbox" aria-label="Select ${escapeAttr(item.name)}" ${selected ? "checked" : ""} /></label>`
       : `<span></span>`;
     const icon = item.kind === "folder" ? folderSvg(false) : fileSvg(item.node);
     const openBtn = item.node && item.node.kind !== "folder"
@@ -2080,6 +2093,7 @@ function contentsSearchView(courses, nodes, needle) {
 
 function revealContent(key) {
   rememberContentsLocation();
+  contentsOnlySelected = false;
   query.contents = "";
   const nodes = state.content_nodes || [];
   if (key.startsWith("course:")) {
@@ -2200,7 +2214,7 @@ function nodeToItem(node) {
 }
 
 function explorerRow(item, parentKey, showMeta, highlighted) {
-  const selected = item.node && !item.isFolder && contentsSelected.has(item.node.id);
+  const selected = item.node && (item.isFolder ? folderSelected(item.node) : contentsSelected.has(item.node.id));
   const cls = [highlighted ? "hi" : "", selected ? "selected" : ""].filter(Boolean).join(" ");
   const open = item.isFolder ? `data-contents-open="${escapeAttr(item.key)}" data-contents-parent="${escapeAttr(parentKey || "")}"` : 'data-file-activate';
   const check = item.isCourse
@@ -2371,14 +2385,22 @@ function sortSearchHits(list) {
 }
 
 function selectedContentsView(courses, nodes) {
-  const picked = nodes.filter((node) => contentsSelected.has(node.id) || contentsFolders.has(node.id) || (node.kind === "folder" && folderSelected(node)));
-  if (!picked.length) return `<p class="empty">Nothing is selected.</p>`;
-  const rows = sortContentList(picked).map((node) => (
-    node.kind === "folder"
-      ? folderRow(node.id, node.name, 0, false, "—", node.date, false, node)
-      : fileRow(node, 0)
-  )).join("");
-  return `${fileHeader()}${rows}`;
+  const picked = selectedContentNodes(nodes);
+  const names = new Map(courses.map(course => [course.id, course.name]));
+  const searching = !!query.contents.trim();
+  const hits = picked.filter(node => nodeMatches(node, query.contents) && (!searching || searchCourseAllowed(node.course_id))).map(node => ({
+    key: node.id, name: node.name, course: names.get(node.course_id) || node.course_id || "",
+    kind: fileTypeKey(node), node,
+    path: [names.get(node.course_id) || node.course_id, folderTrail(nodes, node)].filter(Boolean).join(" / "),
+  }));
+  const heading = `<h3>Selected items (${picked.length})</h3><p class="muted">Selections from all courses. Selected folders include their downloadable files. Uncheck an item to remove it.</p>`;
+  return heading + contentsResults(hits, "contents-selected", picked.length
+    ? "No selected items match this search and course filter."
+    : "Nothing is selected. Select files or folders in Tree, Folder, or Columns view.");
+}
+
+function selectedContentNodes(nodes = (state && state.content_nodes) || []) {
+  return nodes.filter(node => node.kind === "folder" ? folderSelected(node) : contentsSelected.has(node.id));
 }
 
 function descendantFiles(folder) {
@@ -2395,6 +2417,7 @@ function descendantFiles(folder) {
 }
 
 function folderSelected(folder) {
+  if (contentsFolders.has(folder.id)) return true;
   const files = descendantFiles(folder);
   return files.length > 0 && files.every((node) => contentsSelected.has(node.id));
 }
@@ -2411,10 +2434,19 @@ function toggleContentSelected(id, checked) {
     if (checked) contentsSelected.add(item.id);
     else contentsSelected.delete(item.id);
   });
-  if (!checked && node.kind !== "folder") {
+  if (!checked) {
     contentsFolders.forEach((folderId) => {
       const folder = ensureContentIndex().byId.get(folderId);
-      if (folder && !folderSelected(folder)) contentsFolders.delete(folderId);
+      if (node.kind === "folder" && folder && folder.course_id === node.course_id) {
+        let parent = folder.parent_id;
+        const seen = new Set();
+        while (parent && !seen.has(parent)) {
+          if (parent === node.id) { contentsFolders.delete(folderId); break; }
+          seen.add(parent);
+          parent = ensureContentIndex().byId.get(parent)?.parent_id;
+        }
+      }
+      if (folder && !descendantFiles(folder).every(item => contentsSelected.has(item.id))) contentsFolders.delete(folderId);
     });
   }
 }
@@ -2438,13 +2470,18 @@ function hasDownloadSelection() {
   return contentsFolders.size > 0 || ((state && state.content_nodes) || []).some(node => contentsSelected.has(node.id) && node.kind !== "assignment");
 }
 
+function contentsSelectionSummary() {
+  const selected = selectedContentNodes();
+  const folders = selected.filter(node => node.kind === "folder").length;
+  return selected.length ? `${selected.length - folders} files or links, ${folders} folders selected`
+    : "Select files or folders to download or open. Shift-click or drag to select a section.";
+}
+
 function refreshContentsSelection() {
   paintContentsRoot();
   const note = document.getElementById("contents-note");
   if (note) {
-    note.textContent = contentsNote || (contentsSelected.size
-      ? `${contentsSelected.size} selected`
-      : "Select files to download or open. Shift-click or drag to select a section.");
+    note.textContent = contentsNote || contentsSelectionSummary();
   }
   ["contents-download", "contents-open-selected"].forEach((id) => {
     const button = document.getElementById(id);

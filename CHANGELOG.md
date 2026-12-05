@@ -7,6 +7,7 @@ headings below. Packaging and GitHub Releases copy this text.
 ## [Unreleased]
 
 ### Added features
+- Contents has a dedicated **Selected items** view with course paths, search, pagination, and sorting by name, course, type, or upload date in either direction. Review selections across courses and uncheck items to remove them.
 - Links now open in Chrome first, then Edge on Windows or Safari on macOS, then WhiteBoard’s built-in viewer. Browser-specific and separate-profile options have been removed; you can still choose Built-in display directly.
 - Assignment details show instructions and links to embedded files, attachments, and other resources.
 - Browse and search saved course files while refresh runs. Newly discovered links appear before file sizes finish loading.

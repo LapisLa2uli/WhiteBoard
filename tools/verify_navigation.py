@@ -14,8 +14,8 @@ with sync_playwright() as p:
  const course={id:'c',name:'Math',fill:'#eef',ink:'#227'};
  const assignment={id:'a',assignment_id:'a',course_id:'c',course:'Math',title:'Practice',kind:'assignment',ts:Date.now()/1000+3600,status:'todo',fill:'#eef',ink:'#227',url:'https://school.example/assignment'};
  assignment.description='Read the handout.\nWrite an explanation.';assignment.details_available=true;assignment.attachments=[{name:'Rubric.pdf',url:'https://school.example/rubric.pdf'}];
- const nodes=[{id:'folder',name:'Exercises',kind:'folder',course_id:'c'},{id:'pdf',parent_id:'folder',course_id:'c',name:'Practice.pdf',kind:'file',extension:'pdf',url:'https://school.example/file',size_label:'2 KB',date:'Today'}];
- const fixture={has_snapshot:true,auth_required:false,assignments:[assignment],calendar:[assignment],home_due:[assignment],home_grades:[],courses:[course],graded:[],pending:[],score_lines:[],course_pages:{},content_nodes:[],revision:1,content_loaded:false,files_indexed:false,partial:true,page_opener:'builtin',base_url:'https://school.example',job:{error:''}};
+ const nodes=[{id:'folder',name:'Exercises',kind:'folder',course_id:'c'},{id:'pdf',parent_id:'folder',course_id:'c',name:'Practice.pdf',kind:'file',extension:'pdf',url:'https://school.example/file',size_label:'2 KB',date:'Today',date_ts:20},{id:'doc',course_id:'art',name:'Another.docx',kind:'file',extension:'docx',url:'https://school.example/doc',size_label:'1 KB',date:'Yesterday',date_ts:10}];
+ const fixture={has_snapshot:true,auth_required:false,assignments:[assignment],calendar:[assignment],home_due:[assignment],home_grades:[],courses:[course,{id:'art',name:'Art',fill:'#eef',ink:'#227'}],graded:[],pending:[],score_lines:[],course_pages:{},content_nodes:[],revision:1,content_loaded:false,files_indexed:false,partial:true,page_opener:'builtin',base_url:'https://school.example',job:{error:''}};
  window.chrome.webview={addEventListener(_,cb){this.receive=cb},postMessage(raw){const {id,path,body}=JSON.parse(raw);window.calls.push({path,body});let result={};
  if(path==='/api/state') result=window.signed?fixture:{has_snapshot:false,base_url:'https://school.example'};
  if(path==='/api/login')window.signed=true;
@@ -64,5 +64,33 @@ with sync_playwright() as p:
  page.locator('[data-row-id=pdf] .name').focus();page.keyboard.press('Enter')
  assert page.evaluate("window.calls.filter(c=>c.path==='/api/open').length")==2
  print('Keyboard file activation passed',flush=True)
+ page.locator('[data-select="pdf"] input').check()
+ page.locator('#contents-search').fill('Another.docx')
+ page.locator('[data-select="doc"] input').check()
+ page.locator('#contents-view-selected').click()
+ assert page.get_by_role('heading',name='Selected items (3)',exact=True).is_visible()
+ assert page.locator('#contents-search').input_value()==''
+ assert 'Math / Exercises' in page.locator('#contents-root').inner_text()
+ for key, first, reverse in [('name','doc','pdf'),('course','doc','pdf'),('type','doc','pdf'),('date','doc','pdf')]:
+  # Name is initially ascending; selecting another key starts ascending.
+  if key!='name': page.locator('[data-sort="'+key+'"]').click()
+  rows=page.locator('#contents-root [data-row-id="doc"], #contents-root [data-row-id="pdf"]')
+  assert rows.first.get_attribute('data-row-id')==first,key
+  page.locator('[data-sort="'+key+'"]').click()
+  assert rows.first.get_attribute('data-row-id')==reverse,key
+ page.locator('#contents-search').fill('Practice.pdf')
+ page.locator('[data-row-id="doc"]').wait_for(state='detached')
+ assert page.locator('#contents-view-selected').get_attribute('aria-pressed')=='true'
+ page.locator('#contents-search-clear').click()
+ page.locator('.name[data-reveal="folder"]').click()
+ assert page.locator('#contents-view-selected').get_attribute('aria-pressed')=='false'
+ page.locator('#contents-back').click()
+ assert page.locator('#contents-view-selected').get_attribute('aria-pressed')=='true'
+ page.locator('[data-select="folder"] input').click()
+ assert page.locator('[data-row-id="pdf"]').count()==0
+ assert page.locator('[data-row-id="doc"]').count()==1
+ page.locator('[data-select="doc"] input').click()
+ assert 'Nothing is selected.' in page.locator('#contents-root').inner_text()
+ print('Selected items: cross-course selection, four sort keys, reverse order, search, folder browsing, Back and removal passed',flush=True)
  assert not errors,errors
  b.close()

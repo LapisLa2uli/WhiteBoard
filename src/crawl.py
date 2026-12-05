@@ -174,7 +174,7 @@ def _launch(kind: str, username: str, password: str, base_url: str, *, full=Fals
             from present import publish_stage
             def staged(snapshot, stage):
                 _check_cancelled()
-                if stage == 'content_checkpoint':
+                if stage in {'file_links', 'content_checkpoint'}:
                     checkpoint = Store()
                     checkpoint.snapshot = snapshot
                     with _lock:

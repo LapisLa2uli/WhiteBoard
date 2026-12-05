@@ -26,6 +26,7 @@ headings below. Packaging and GitHub Releases copy this text.
 - Refresh reuses unchanged course files and checks for added, edited, moved, and removed content. Settings now includes **Full refresh**, and file details are rechecked daily.
 
 ### Bugfixes
+- Verified file links are saved before size checks, so cancelling metadata loading does not discard the completed crawl work.
 - Narrow windows show every navigation button with its label, wrapping onto rows instead of clipping Settings.
 - Unrelated browser requests no longer interrupt Google sign-in or show a false success message. Sign-in can be cancelled from Settings.
 - HTML coursework attachments download correctly; login redirects and unverified web pages are checked before saving.

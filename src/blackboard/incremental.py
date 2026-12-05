@@ -403,21 +403,6 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
         _merge_parallel_html(session, [b for b in built if states[b[0]]['dirty']])
     _check(session)
     snapshot.content_nodes = kept_nodes + [n for _, _, nodes in built for n in nodes]
-    # Publish the new raw bodies and attachment groups alongside their links.
-    # Do not claim a completed index or overwrite the saved snapshot yet.
-    preview = deepcopy(cache)
-    for cid, state in states.items():
-        preview['courses'][cid] = {'records': {
-            iid: {**deepcopy(record), 'nodes': [n.to_dict() for n in state['groups'][iid]]}
-            for iid, record in state['records'].items()}}
-    snapshot.content_cache = preview
-    snapshot.completeness['content_links'] = all(s['complete'] for s in states.values())
-    if on_stage:
-        on_stage(snapshot, 'file_links')
-    from blackboard.file_sizes import enrich_file_sizes
-    enrich_file_sizes(session, [n for _, _, nodes in built for n in nodes], now=now,
-                      on_batch=(lambda: on_stage(snapshot, 'file_sizes')) if on_stage else None)
-    _check(session)
     for cid, entries, nodes in built:
         state = states[cid]
         legacy_ids = {n['id'] for n in state['legacy_nodes']}
@@ -439,6 +424,22 @@ def crawl(session, snapshot, courses, *, previous=None, full=False, include_html
     cache['stats'] = stats
     snapshot.content_cache = cache
     snapshot.completeness['files'] = not stats['incomplete_courses']
+    # Save a complete link manifest before optional size checks so cancellation
+    # during metadata does not discard successfully verified course links.
+    snapshot.completeness['content_links'] = not stats['incomplete_courses']
+    if on_stage:
+        on_stage(snapshot, 'file_links')
+    from blackboard.file_sizes import enrich_file_sizes
+    enrich_file_sizes(session, [n for _, _, nodes in built for n in nodes], now=now,
+                      on_batch=(lambda: on_stage(snapshot, 'file_sizes')) if on_stage else None)
+    _check(session)
+    for cid, entries, nodes in built:
+        state = states[cid]
+        for iid, group in state['groups'].items():
+            state['records'][iid]['nodes'] = [n.to_dict() for n in group]
+        legacy_ids = {n['id'] for n in state['legacy_nodes']}
+        cache['courses'][cid]['legacy_nodes'] = [n.to_dict() for n in nodes if n.id in legacy_ids]
+    stats['unknown_sizes'] = sum(n.kind == 'file' and not n.size_known for n in snapshot.content_nodes)
     if on_stage:
         on_stage(snapshot, 'content_checkpoint')
     getattr(session, 'metrics', {}).update({'content_' + k: v for k, v in stats.items()})

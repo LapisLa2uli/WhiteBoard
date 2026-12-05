@@ -5,6 +5,7 @@ Investigations and measured experiments that inform implementation choices.
 | Entry | Purpose |
 | --- | --- |
 | [app-evaluation-2026-12-05.md](app-evaluation-2026-12-05.md) | Detailed security, performance, reliability, and user-experience evaluation with prioritized recommendations. |
+| [app-evaluation-followup-2026-12-06.md](app-evaluation-followup-2026-12-06.md) | Implementation map, live measurements, regression results and remaining platform limits for the evaluation fixes. |
 | [concurrency-benchmark.md](concurrency-benchmark.md) | Measured parallel loading trials and reproduction commands. |
 | [DESCRIPTION.md](DESCRIPTION.md) | Purpose and documentation scope of this directory. |
 | [evaluation-contents.png](evaluation-contents.png) | Synthetic Contents screenshot used for the keyboard-accessibility evaluation. |

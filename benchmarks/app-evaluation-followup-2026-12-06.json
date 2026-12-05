@@ -1,0 +1,343 @@
+{
+  "live_test_revision": "6a65731",
+  "live": {
+    "engine": "Windows WebView2",
+    "http_cache": false,
+    "pipeline_quick": false,
+    "runs": [
+      {
+        "profile": "fast",
+        "repeat": 1,
+        "seconds": 12.575,
+        "stages": {
+          "deadlines": 4.14,
+          "dashboard": 5.634,
+          "file_links": 10.328,
+          "content_checkpoint": 10.424
+        },
+        "inventory_matches": true,
+        "error_sections": [],
+        "files_indexed": true,
+        "metrics": {
+          "requests": 313,
+          "cache_hits": 0,
+          "batches": 25,
+          "classes": {
+            "identity": {
+              "requests": 2,
+              "retries": 0,
+              "failures": 0,
+              "elapsed_ms": 56.0,
+              "repeated_urls": 0
+            },
+            "course_listing": {
+              "requests": 3,
+              "retries": 0,
+              "failures": 0,
+              "elapsed_ms": 267.3,
+              "repeated_urls": 0
+            },
+            "deadlines": {
+              "requests": 5,
+              "retries": 0,
+              "failures": 4,
+              "elapsed_ms": 770.8,
+              "repeated_urls": 0
+            },
+            "revision_check": {
+              "requests": 192,
+              "retries": 0,
+              "failures": 82,
+              "elapsed_ms": 39944.1,
+              "repeated_urls": 0
+            },
+            "grades": {
+              "requests": 46,
+              "retries": 0,
+              "failures": 16,
+              "elapsed_ms": 10460.8,
+              "repeated_urls": 0
+            },
+            "other": {
+              "requests": 5,
+              "retries": 0,
+              "failures": 1,
+              "elapsed_ms": 143.1,
+              "repeated_urls": 0
+            },
+            "course_page": {
+              "requests": 5,
+              "retries": 0,
+              "failures": 0,
+              "elapsed_ms": 1618.8,
+              "repeated_urls": 0
+            },
+            "assignment_page": {
+              "requests": 55,
+              "retries": 0,
+              "failures": 0,
+              "elapsed_ms": 26921.6,
+              "repeated_urls": 0
+            }
+          },
+          "throttled_attempts": 0,
+          "content_reused": 1276,
+          "content_fetched": 0,
+          "content_added": 0,
+          "content_changed": 0,
+          "content_removed": 0,
+          "content_pending_removal": 0,
+          "content_incomplete_courses": 27,
+          "content_unknown_sizes": 0
+        },
+        "final_limit": 40
+      },
+      {
+        "profile": "fast",
+        "repeat": 2,
+        "seconds": 12.716,
+        "stages": {
+          "deadlines": 4.308,
+          "dashboard": 5.944,
+          "file_links": 10.479,
+          "content_checkpoint": 10.577
+        },
+        "inventory_matches": true,
+        "error_sections": [],
+        "files_indexed": true,
+        "metrics": {
+          "requests": 313,
+          "cache_hits": 0,
+          "batches": 25,
+          "classes": {
+            "identity": {
+              "requests": 2,
+              "retries": 0,
+              "failures": 0,
+              "elapsed_ms": 64.4,
+              "repeated_urls": 0
+            },
+            "course_listing": {
+              "requests": 3,
+              "retries": 0,
+              "failures": 0,
+              "elapsed_ms": 307.9,
+              "repeated_urls": 0
+            },
+            "deadlines": {
+              "requests": 5,
+              "retries": 0,
+              "failures": 4,
+              "elapsed_ms": 743.8,
+              "repeated_urls": 0
+            },
+            "revision_check": {
+              "requests": 192,
+              "retries": 0,
+              "failures": 82,
+              "elapsed_ms": 41191.8,
+              "repeated_urls": 0
+            },
+            "grades": {
+              "requests": 46,
+              "retries": 0,
+              "failures": 16,
+              "elapsed_ms": 10396.6,
+              "repeated_urls": 0
+            },
+            "other": {
+              "requests": 5,
+              "retries": 0,
+              "failures": 1,
+              "elapsed_ms": 162.4,
+              "repeated_urls": 0
+            },
+            "course_page": {
+              "requests": 5,
+              "retries": 0,
+              "failures": 0,
+              "elapsed_ms": 1603.8,
+              "repeated_urls": 0
+            },
+            "assignment_page": {
+              "requests": 55,
+              "retries": 0,
+              "failures": 0,
+              "elapsed_ms": 28222.8,
+              "repeated_urls": 0
+            }
+          },
+          "throttled_attempts": 0,
+          "content_reused": 1276,
+          "content_fetched": 0,
+          "content_added": 0,
+          "content_changed": 0,
+          "content_removed": 0,
+          "content_pending_removal": 0,
+          "content_incomplete_courses": 27,
+          "content_unknown_sizes": 0
+        },
+        "final_limit": 40
+      }
+    ],
+    "baseline_counts": {
+      "courses": 42,
+      "assignments": 157,
+      "grades": 140,
+      "deadlines": 730,
+      "content_nodes": 3090,
+      "announcements": 7
+    },
+    "baseline_error_sections": [],
+    "conditional_get": {
+      "sampled": 6,
+      "advertised_validators": 6,
+      "not_modified": 0,
+      "returned_body": 6
+    },
+    "cookies_cleared": true
+  },
+  "presentation": {
+    "uncached_full": {
+      "median_seconds": 0.9905,
+      "json_bytes": 1247023
+    },
+    "title_cache_full": {
+      "median_seconds": 0.2196,
+      "json_bytes": 1247023
+    },
+    "lean_dashboard": {
+      "median_seconds": 0.123,
+      "json_bytes": 483412
+    },
+    "warm_dashboard": {
+      "median_seconds": 0.0114,
+      "json_bytes": 483412
+    },
+    "stage_copy": {
+      "median_seconds": 0.0411
+    },
+    "content_only_payload": {
+      "json_bytes": 746817,
+      "full_state_bytes": 1247118
+    }
+  },
+  "dependency_audit": {
+    "checked_at": "2026-12-05T16:41:56.309697+00:00",
+    "source": "https://osv.dev",
+    "packages": [
+      {
+        "package": {
+          "name": "altgraph",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.17.5",
+        "advisories": []
+      },
+      {
+        "package": {
+          "name": "macholib",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.16.3",
+        "advisories": []
+      },
+      {
+        "package": {
+          "name": "packaging",
+          "ecosystem": "PyPI"
+        },
+        "version": "24.2",
+        "advisories": []
+      },
+      {
+        "package": {
+          "name": "pefile",
+          "ecosystem": "PyPI"
+        },
+        "version": "2023.2.7",
+        "advisories": []
+      },
+      {
+        "package": {
+          "name": "pip",
+          "ecosystem": "PyPI"
+        },
+        "version": "26.3",
+        "advisories": []
+      },
+      {
+        "package": {
+          "name": "pyinstaller",
+          "ecosystem": "PyPI"
+        },
+        "version": "6.11.1",
+        "advisories": []
+      },
+      {
+        "package": {
+          "name": "pyinstaller-hooks-contrib",
+          "ecosystem": "PyPI"
+        },
+        "version": "2024.10",
+        "advisories": []
+      },
+      {
+        "package": {
+          "name": "pyobjc-core",
+          "ecosystem": "PyPI"
+        },
+        "version": "10.3.2",
+        "advisories": []
+      },
+      {
+        "package": {
+          "name": "pyobjc-framework-cocoa",
+          "ecosystem": "PyPI"
+        },
+        "version": "10.3.2",
+        "advisories": []
+      },
+      {
+        "package": {
+          "name": "pyobjc-framework-quartz",
+          "ecosystem": "PyPI"
+        },
+        "version": "10.3.2",
+        "advisories": []
+      },
+      {
+        "package": {
+          "name": "pyobjc-framework-security",
+          "ecosystem": "PyPI"
+        },
+        "version": "10.3.2",
+        "advisories": []
+      },
+      {
+        "package": {
+          "name": "pyobjc-framework-webkit",
+          "ecosystem": "PyPI"
+        },
+        "version": "10.3.2",
+        "advisories": []
+      },
+      {
+        "package": {
+          "name": "pywin32-ctypes",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.2.3",
+        "advisories": []
+      },
+      {
+        "package": {
+          "name": "setuptools",
+          "ecosystem": "PyPI"
+        },
+        "version": "84.1.0",
+        "advisories": []
+      }
+    ]
+  }
+}

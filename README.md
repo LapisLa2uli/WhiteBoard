@@ -82,3 +82,31 @@ Contents also checks missing file sizes without reading file bodies. The first s
 In Contents, type a search to reveal **Only this folder** and **Course filter**. Choose **Only selected courses** to whitelist results, or **Exclude selected courses** to hide courses from results. Click **Course** or **Date uploaded** in the results header to switch sort direction; × clears the search and keeps your browsing location. Upload dates use the creation timestamp when available.
 
 Use **Settings → Colors → Change** for the gradient picker. Choose a hue, click or drag on the gradient, or enter a six-digit HEX code. The preview and sliders stay synchronized. Arrow keys adjust the gradient; Shift uses larger steps. Changes are saved only when you choose **Use this color**.
+
+
+## Reliability and privacy controls
+
+Contents includes a refresh coverage summary with reuse/change counts, unknown
+sizes, and incomplete courses with reasons. **Retry failed courses** checks only
+those content sections; use normal Refresh to update grades and deadlines too.
+Successfully verified links are checkpointed before file-size checks, so a partial
+refresh or cancellation does not discard them. Failed scopes keep their old files.
+
+Folders support Enter and Space, and Back restores focus. Downloads requested
+during indexing wait in a cancellable queue. Saved files and generated ZIPs receive
+Windows Internet-zone or macOS quarantine metadata. HTML coursework attachments
+are saved as files, while login responses are rejected and the session is checked.
+
+**Settings → Local account storage → Inspect storage** shows each account's saved
+data categories, sizes and update dates. Clear cached course data removes the
+selected account's snapshot, offline dashboard, index, checkpoints and backups;
+it keeps preferences, credentials and files in Downloads. Clearing requires idle
+refresh/download/Google work and a confirmation. Course caches remain readable
+JSON. Sign out manages session cookies and protected credentials separately.
+
+Settings also shows the latest refresh timings and request categories. Navigation
+wraps with labels in narrow windows. Google sign-in can be cancelled and ignores
+unrelated callback requests.
+
+See the [evaluation implementation and validation report](docs/research/app-evaluation-followup-2026-12-06.md)
+for the 15 findings, tests, live measurements, and platform limitations.

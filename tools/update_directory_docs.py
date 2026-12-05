@@ -45,6 +45,8 @@ DIRECTORIES = {
 }
 
 FILES = {
+    "app-evaluation-followup-2026-12-06.md": "Implementation map, live measurements, regression results and remaining platform limits for the evaluation fixes.",
+    "app-evaluation-followup-2026-12-06.json": "Aggregate live request metrics, presentation timings and dependency audit for the evaluation follow-up.",
     "storage_controls.py": "Inspects account storage and clears only scoped course caches and backups.",
     "check_dependencies.py": "Audits pinned and installed build packages against OSV and records an inventory.",
     "download_safety.py": "Applies Windows Internet-zone and macOS quarantine metadata to downloads.",

@@ -1,3 +1,18 @@
+# Reliability follow-up — 6 December 2026
+
+Verified course-link manifests are saved to an account-bound `content-checkpoint.json`
+before optional size probes and again after sizes finish. Only complete course
+scopes replace earlier content in a checkpoint. Grade failures do not discard those
+scopes; incomplete course scopes retain earlier records and deletion counters.
+The next authenticated refresh overlays a newer matching checkpoint on the last
+snapshot. A completed snapshot supersedes the checkpoint.
+
+Contents exposes completion separately from `files_indexed`, with per-course reasons
+and reuse/change/add/remove/unknown-size counts. Retry failed courses rechecks only
+those course contents, bypasses attachment retry delays, and preserves other courses,
+grades and deadlines. It does not update the displayed grades/deadlines refresh time.
+The retry coordinator shares the hidden school session with queued downloads.
+
 # Current refresh policy — 5 December 2026
 
 Successful content checks no longer expire after 24 hours. Every refresh still checks the compact inventory; matching revisions reuse saved content, attachment links, and known sizes across days. Full refresh, parser changes, changed/missing revisions, and failed-check retries still revalidate. Unknown file sizes may retry daily independently of content discovery. Schools that replace a file without changing its content revision require Full refresh to detect that replacement. Older validation sections below describe the policy at the time of those runs.
@@ -8,18 +23,18 @@ Implemented after the published 0.4.0 release. The release assets have not been 
 
 ## Behavior
 
-- Failed attachment enrichment has a 30-minute retry delay for the same observed revision. Saved files remain visible and the incomplete notice remains accurate. Revision changes and Full refresh bypass the delay; successful verification still follows daily revalidation.
+- Failed attachment enrichment has a 30-minute retry delay for the same observed revision. Saved files remain visible and the incomplete notice remains accurate. Revision changes and Full refresh bypass the delay; successful verification remains reusable while revisions match.
 
 - Normal refresh compares `id,parentId,created,modified,hasChildren` for every visible content item. Successful recursive inventories avoid a redundant second folder traversal. When recursion is unavailable, the crawler walks accessible folders with explicit pagination/completeness checks.
 - Added, changed, moved, or unverifiable items reload details and attachments. Each source item's enriched nodes (including multiple attachments and embedded sibling files) stay together in the cache. Unchanged content and its discovered submission links are reused.
 - A missing item is pruned only after two complete course inventories. Failed/forbidden folders, malformed pages, repeated IDs, pagination cycles, limits, and incomplete pagination never confirm absence. Course-level confirmation deliberately favors retaining stale data over removing files in a partially accessible course.
 - Failed attachment enrichment retains the previous item when available and retries it later. New unverified items remain candidates for revalidation. Successful content can be saved alongside retained data for inaccessible scopes; Contents shows a notice when some content could not be verified.
-- Full refresh in Settings bypasses revision reuse. Daily reconciliation reloads full listings, attachments, and course-page links, even if parent timestamps did not change. Missing or invalid timestamps always require revalidation.
+- Full refresh in Settings bypasses revision reuse. Normal refresh retains matching revisions across days. Missing or invalid timestamps always require revalidation.
 - Grades, deadlines, and submission checks run independently on every refresh. This is a visible-state comparison, not a historical change feed. Newly visible old items are found by inventory, even when their timestamps precede the previous refresh.
 
 ## Persistence and migration
 
-Revision records, raw content, enriched nodes, and course catalogs are saved inside the existing atomic snapshot. Cache identity includes schema version, HTTPS school origin, and authenticated user ID, in addition to existing account-profile separation. Filtered-out course records remain available for later selection. The previous snapshot is never mutated during reconciliation; cancellation cannot publish a new saved cache.
+Revision records, raw content, enriched nodes, and course catalogs are saved inside the existing atomic snapshot. Cache identity includes schema version, HTTPS school origin, and authenticated user ID, in addition to existing account-profile separation. Filtered-out course records remain available for later selection. The previous snapshot is never mutated during reconciliation; cancellation preserves the complete snapshot but may retain independently verified content checkpoints.
 
 Old snapshots without revision records receive a full first scan. Previously saved nodes not observed during that scan are retained until complete listings confirm their absence, after matching the school and user. Existing backup/recovery and cancelled-job persistence rules still apply.
 

@@ -47,6 +47,7 @@ headings below. Packaging and GitHub Releases copy this text.
 - Calendar items with a submission page are treated as assignments, even when Blackboard labels them as events or their titles mention tests or reviews. Saved entries are corrected from their known submission links and indexed course content.
 
 ### Other changes
+- Downloaded files and ZIPs now retain Internet-origin metadata for Windows and macOS security checks.
 - Large server responses and bursts of app actions now have memory and worker limits, protecting responsiveness under unusually heavy workloads.
 - Removed an unused login engine and tightened authenticated requests to the exact HTTPS school address.
 - Reorganized the source download with dedicated source and documentation folders, plus a guide to every maintained directory.

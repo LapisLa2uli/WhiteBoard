@@ -12,6 +12,7 @@ Current Python application source. Start it from the repository root with `pytho
 | [crawl.py](crawl.py) | Coordinates staged course, grade, deadline, and content refresh jobs. |
 | [data.py](data.py) | Resolves bundled resources and user data paths and installs storage compatibility helpers. |
 | [DESCRIPTION.md](DESCRIPTION.md) | Purpose and documentation scope of this directory. |
+| [download_safety.py](download_safety.py) | Applies Windows Internet-zone and macOS quarantine metadata to downloads. |
 | [INDEX.md](INDEX.md) | Inventory of this directory and the purpose of each maintained entry. |
 | [persistence.py](persistence.py) | Writes JSON atomically and recovers saved data from backups. |
 | [present.py](present.py) | Transforms saved course data into dashboard and content-view responses. |

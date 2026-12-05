@@ -854,6 +854,8 @@ def _write_folder_zip(session, downloads: Path, folder, files: list, by_id: dict
                 _zip_progress(node.display_name(), index / total, large=large, zip_name=zip_name, phase="Downloading")
                 with archive.open(entry, 'w', force_zip64=True) as output:
                     session.download_to(node.download_path, output)
+        from download_safety import mark_download
+        mark_download(temporary, getattr(session, 'base_url', ''))
         os.replace(temporary, dest)
     except BaseException:
         temporary.unlink(missing_ok=True)
@@ -964,6 +966,8 @@ def _download_files(body: dict) -> dict:
                 try:
                     with temporary.open("xb") as output:
                         session.download_to(node.download_path, output)
+                    from download_safety import mark_download
+                    mark_download(temporary, base)
                     os.replace(temporary, dest)
                 except BaseException:
                     temporary.unlink(missing_ok=True)

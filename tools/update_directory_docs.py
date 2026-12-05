@@ -45,6 +45,7 @@ DIRECTORIES = {
 }
 
 FILES = {
+    "download_safety.py": "Applies Windows Internet-zone and macOS quarantine metadata to downloads.",
     '.gitattributes': 'Git attributes controlling text handling and line endings.',
     '.gitignore': 'Excludes local credentials, generated output, environments, and caches from Git.',
     'release-tips.mdc': 'Directs editor agents to the maintained release rules.',

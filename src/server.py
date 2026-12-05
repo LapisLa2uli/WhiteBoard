@@ -1114,6 +1114,12 @@ def handle(path: str, body: dict | None = None) -> dict:
     """Answer one window request. Nothing listens on a network port."""
     payload = body if isinstance(body, dict) else {}
     route = str(path or "").split("?", 1)[0]
+    if len(route) > 80 or len(json.dumps(payload)) > 1024 * 1024:
+        raise ValueError('This action is too large.')
+    for field in ('ids', 'folders'):
+        if field in payload and (not isinstance(payload[field], list) or len(payload[field]) > 10000
+                                 or any(not isinstance(item, str) or len(item) > 512 for item in payload[field])):
+            raise ValueError('Invalid item selection.')
     if route == "/api/session":
         return _session_status()
     if route == "/api/download/cancel":

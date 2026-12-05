@@ -17,10 +17,12 @@ Python and JavaScript regression checks. Run them from the repository root with 
 | [login_progress.cjs](login_progress.cjs) | Regression checks for login progress. |
 | [metadata_requests.cjs](metadata_requests.cjs) | Regression checks for metadata requests. |
 | [request_concurrency.cjs](request_concurrency.cjs) | Regression checks for request concurrency. |
+| [response_budget.cjs](response_budget.cjs) | Regression checks for response budget. |
 | [session_lifecycle.cjs](session_lifecycle.cjs) | Regression checks for session lifecycle. |
 | [startup_routing.cjs](startup_routing.cjs) | Regression checks for startup routing. |
 | [test_accounts.py](test_accounts.py) | Regression checks for accounts. |
 | [test_assignment_details.py](test_assignment_details.py) | Regression checks for assignment details. |
+| [test_bridge_bounds.py](test_bridge_bounds.py) | Regression checks for bridge bounds. |
 | [test_browser_cleanup.py](test_browser_cleanup.py) | Regression checks for browser cleanup. |
 | [test_browser_open.py](test_browser_open.py) | Regression checks for browser open. |
 | [test_calendar_classification.py](test_calendar_classification.py) | Regression checks for calendar classification. |

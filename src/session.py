@@ -39,6 +39,7 @@ _FETCH_JS = r"""
   }
   const found = new Array(urls.length);
   const limit = __LIMIT__;
+  let batchBytes = 0;
   let cursor = 0;
   async function run() {
     while (cursor < urls.length) {
@@ -72,9 +73,22 @@ _FETCH_JS = r"""
         const binary = type.startsWith("image/") || type.startsWith("audio/") || type.startsWith("video/")
           || type.includes("octet-stream") || type.includes("pdf") || type.includes("zip");
         let text = "";
-        if (!binary) {
-          text = await res.text();
-          if (text.length > 16000000) throw new Error("Response exceeds 16 MB; request a smaller page.");
+        if (!binary && res.body) {
+          const reader = res.body.getReader(), decoder = new TextDecoder();
+          const parts = []; let bytes = 0;
+          try {
+            while (true) {
+              const part = await reader.read();
+              if (part.done) break;
+              bytes += part.value.byteLength; batchBytes += part.value.byteLength;
+              if (bytes > 16 * 1024 * 1024 || batchBytes > 32 * 1024 * 1024)
+                throw new Error('Response memory budget exceeded; refresh smaller course groups.');
+              parts.push(decoder.decode(part.value, {stream:true}));
+            }
+            parts.push(decoder.decode()); text = parts.join('');
+          } finally { await reader.cancel(); }
+        } else if (res.body) {
+          await res.body.cancel();
         }
         found[index] = { url, final_url: res.url, status: res.status, text, requests, throttled, retry_after: [429,503].includes(res.status) ? retryAfter : 0, elapsed_ms: performance.now() - started };
       } catch (err) {

@@ -78,6 +78,7 @@ FILES = {
     '_windows.py': 'Windows native window and WebView2 implementation.',
     'trust.py': 'Validates browser destinations and native bridge origins.',
     'windows_smoke.py': 'Exercises real WebView2 startup and native bridge behavior.',
+    'workers.py': 'Bounded daemon executor for UI bridge actions.',
     'app.js': 'Dashboard interaction, navigation, rendering, and settings behavior.',
     'app.css': 'Dashboard layout, typography, colors, and component styling.',
     'index.html': 'Main dashboard document and its controls.',

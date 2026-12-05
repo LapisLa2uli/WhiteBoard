@@ -436,6 +436,8 @@ def _build_menu() -> None:
 
 def _on_web_message(raw: str):
     """Handle one chrome.webview.postMessage from a page."""
+    if len(raw) > 1024 * 1024:
+        return None
     try:
         message = json.loads(raw) if raw else {}
     except json.JSONDecodeError:
@@ -459,7 +461,9 @@ def _on_web_message(raw: str):
         except Exception as exc:
             post_page(json.dumps({"id": request_id, "error": str(exc) or "Request failed."}))
 
-    threading.Thread(target=work, daemon=True, name="wb-bridge").start()
+    from host.workers import submit
+    if not submit(work):
+        post_page(json.dumps({'id': request_id, 'error': 'Too many pending actions. Try again shortly.'}))
     return None
 
 

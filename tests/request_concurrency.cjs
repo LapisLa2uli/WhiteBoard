@@ -4,7 +4,7 @@ const source = fs.readFileSync('src/session.py','utf8').match(/_FETCH_JS = r"""(
 (async () => {
   let active = 0, peak = 0;
   const attempts = new Map();
-  const c = vm.createContext({window:{}, document:{cookie:''}, AbortController, performance, setTimeout, clearTimeout,
+  const c = vm.createContext({window:{}, document:{cookie:''}, AbortController, TextDecoder, performance, setTimeout, clearTimeout,
     fetch: async (url, options) => {
       assert.equal(options.method, 'GET');
       active++; peak = Math.max(peak, active);
@@ -14,7 +14,7 @@ const source = fs.readFileSync('src/session.py','utf8').match(/_FETCH_JS = r"""(
       attempts.set(url, attempt);
       return {url, status: url.endsWith('/retry') && attempt === 1 ? 429 : 200,
         headers:{get: key => key === 'retry-after' ? '0.001' : 'application/json'},
-        text: async () => '{}'};
+        body: new ReadableStream({start(controller){controller.enqueue(new TextEncoder().encode('{}'));controller.close();}})};
     },
   });
   const urls = ['retry', 'a', 'b', 'c', 'd', 'e'].map(path => 'https://school.example/' + path);

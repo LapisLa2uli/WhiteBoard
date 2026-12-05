@@ -607,6 +607,7 @@ function onClick(event) {
     googleAction("/api/google/signin");
     return;
   }
+  if (source.closest('#google-cancel')) { api('/api/google/cancel', {}).catch(showError); return; }
   if ((source.closest("[id]") || source).id === "google-sync") {
     googleAction("/api/google/sync");
     return;
@@ -2613,6 +2614,7 @@ function settingsView() {
       <label class="row"><input id="google-sync-enabled" type="checkbox" ${google.sync_enabled ? "checked" : ""}/> Update the WhiteBoard calendar after each refresh</label>
       <div class="row">
         <button class="fill-btn" id="google-signin" ${state.google_busy ? "disabled" : ""}>Sign in to Google</button>
+        ${state.google_signing_in ? '<button class="outline-btn" id="google-cancel">Cancel sign-in</button>' : ''}
         <button class="outline-btn" id="google-sync" ${state.google_busy || !signed ? "disabled" : ""}>Sync now</button>
         <button class="text-btn" id="google-signout" ${!signed || state.google_busy ? "disabled" : ""}>Sign out</button>
       </div>

@@ -40,6 +40,7 @@ ASSETS = ROOT / "assets"
 
 _google = {"status": "", "busy": False}
 _google_lock = threading.Lock()
+_google_cancel = threading.Event()
 
 
 def _state() -> dict:
@@ -47,6 +48,7 @@ def _state() -> dict:
     status = str(progress.get("google") or _google.get("status") or "")
     payload = build_state(google_status=status, include_content=False, course_id="")
     payload["google_busy"] = bool(_google.get("busy"))
+    payload["google_signing_in"] = bool(_google.get("signing_in"))
     payload["auth_required"] = auth_required()
     payload["job"] = {
         "busy": bool(progress.get("busy")),
@@ -284,12 +286,14 @@ class Handler(BaseHTTPRequestHandler):
             if _google["busy"]:
                 return _state()
             _google["busy"] = True
+            _google_cancel.clear()
+            _google['signing_in'] = True
             _google["status"] = "Waiting for Google sign-in in your browser…"
         client_id, client_secret = _google_client()
 
         def work() -> None:
             try:
-                account = sign_in(client_id, client_secret)
+                account = sign_in(client_id, client_secret, cancelled=_google_cancel.is_set)
 
                 def edit(settings: dict) -> None:
                     settings["google_sync_enabled"] = True
@@ -302,6 +306,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as exc:
                 _google["status"] = str(exc) or "Google sign-in failed."
             finally:
+                _google['signing_in'] = False
                 _google["busy"] = False
 
         threading.Thread(target=work, daemon=True, name="google-sign-in").start()
@@ -1157,7 +1162,7 @@ def handle(path: str, body: dict | None = None) -> dict:
         return {"course_pages": result["course_pages"]}
     if route == "/api/google/status":
         account = load_account()
-        return {"google_busy": bool(_google.get("busy")), "google": {"signed_in": bool(account.get("refresh_token")), "email": str(account.get("email") or ""), "sync_enabled": bool(load_settings().get("google_sync_enabled")), "status": str(_google.get("status") or "")}}
+        return {"google_busy": bool(_google.get("busy")), "google_signing_in": bool(_google.get("signing_in")), "google": {"signed_in": bool(account.get("refresh_token")), "email": str(account.get("email") or ""), "sync_enabled": bool(load_settings().get("google_sync_enabled")), "status": str(_google.get("status") or "")}}
     if route == "/api/logout":
         if _google.get("busy"):
             raise RuntimeError("Wait for Google sync to finish before signing out.")
@@ -1176,6 +1181,9 @@ def handle(path: str, body: dict | None = None) -> dict:
         return blank._save_settings(payload)
     if route == "/api/google/signin":
         return blank._google_signin(payload)
+    if route == "/api/google/cancel":
+        _google_cancel.set()
+        return {'ok': True}
     if route == "/api/google/sync":
         return blank._google_sync(payload)
     if route == "/api/google/signout":

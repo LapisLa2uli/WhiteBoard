@@ -126,7 +126,7 @@ def remember_client(client_id: str, client_secret: str) -> dict[str, Any]:
     return account
 
 
-def sign_in(client_id: str, client_secret: str, *, timeout: float = 180) -> dict[str, Any]:
+def sign_in(client_id: str, client_secret: str, *, timeout: float = 180, cancelled: Callable[[], bool] | None = None) -> dict[str, Any]:
     """Open the system browser and wait for Google to redirect back here."""
     client_id = client_id.strip()
     client_secret = client_secret.strip()
@@ -140,22 +140,37 @@ def sign_in(client_id: str, client_secret: str, *, timeout: float = 180) -> dict
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:  # noqa: N802
             parsed = urllib.parse.urlparse(self.path)
-            result.update(urllib.parse.parse_qs(parsed.query))
+            params = urllib.parse.parse_qs(parsed.query)
+            valid = (parsed.path == '/' and len(self.path) <= 8192
+                     and params.get('state') == [state]
+                     and ((len(params.get('code', [])) == 1 and not params.get('error'))
+                          or (len(params.get('error', [])) == 1 and not params.get('code'))))
+            if not valid:
+                self.send_error(400, 'Unrecognized sign-in response; return to the original sign-in window.')
+                return
+            result.update(params)
             body = (
-                "<html><body><p>Google sign-in complete. "
+                "<html><body><p>Google response received. Return to WhiteBoard to finish sign-in. "
                 "You can close this window and return to WhiteBoard.</p></body></html>"
             ).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
 
         def log_message(self, fmt: str, *args: object) -> None:
             return
 
-    server = HTTPServer(("127.0.0.1", 0), Handler)
-    server.timeout = 1
+    class CallbackServer(HTTPServer):
+        def get_request(self):
+            connection, address = super().get_request()
+            connection.settimeout(1)
+            return connection, address
+
+    server = CallbackServer(("127.0.0.1", 0), Handler)
+    server.timeout = .2
     port = int(server.server_address[1])
     redirect_uri = f"http://127.0.0.1:{port}/"
     query = urllib.parse.urlencode(
@@ -175,10 +190,12 @@ def sign_in(client_id: str, client_secret: str, *, timeout: float = 180) -> dict
     deadline = time.monotonic() + timeout
     try:
         while time.monotonic() < deadline and not result:
+            if cancelled and cancelled():
+                raise GoogleCalendarError('Google sign-in was cancelled.')
             server.handle_request()
     finally:
         server.server_close()
-    if not result:
+    if not result or (cancelled and cancelled()):
         raise GoogleCalendarError("Google sign-in was cancelled.")
     if (result.get("state") or [""])[0] != state:
         raise GoogleCalendarError("Google sign-in did not match this app. Try again.")
@@ -197,6 +214,8 @@ def sign_in(client_id: str, client_secret: str, *, timeout: float = 180) -> dict
             "redirect_uri": redirect_uri,
         }
     )
+    if cancelled and cancelled():
+        raise GoogleCalendarError('Google sign-in was cancelled.')
     account = load_account()
     account.update(
         {

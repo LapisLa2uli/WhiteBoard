@@ -13,6 +13,8 @@ from urllib.parse import urlparse
 
 from blackboard.auth import ApiRequestError, AuthExpiredError, SessionError, SESSION_EXPIRED_MESSAGE, resolve_url, same_site
 
+_origin_retry_until = {}
+
 import host
 
 _LINK_RE = re.compile(
@@ -44,19 +46,27 @@ _FETCH_JS = r"""
       const url = urls[index];
       const controller = new AbortController();
       (window.__wbControllers ||= new Set()).add(controller);
-      const timer = setTimeout(() => controller.abort(), 20000);
+      let timer = setTimeout(() => controller.abort(), 20000);
       const started = performance.now();
-      let requests = 0, throttled = 0;
+      let requests = 0, throttled = 0, retryAfter = 0;
       try {
         let res;
         for (let attempt = 0; attempt < 3; attempt++) {
           requests++;
           res = await fetch(url, { method: "GET", credentials: "include", headers, signal: controller.signal });
           if ([429, 503].includes(res.status)) throttled++;
-          if (![429, 503].includes(res.status) || attempt === 2) break;
+          if (![429, 503].includes(res.status)) break;
           const retry = res.headers.get("retry-after");
           const seconds = Number(retry) || Math.max(0, (Date.parse(retry) - Date.now()) / 1000) || 2 ** attempt;
-          await new Promise(resolve => setTimeout(resolve, Math.min(seconds, 8) * 1000));
+          retryAfter = seconds;
+          if (seconds > 8 || attempt === 2) break; // Python schedules long origin-wide waits.
+          if (res.body) await res.body.cancel();
+          clearTimeout(timer);
+          await new Promise((resolve, reject) => {
+            const delay = setTimeout(resolve, seconds * 1000);
+            controller.signal.addEventListener('abort', () => {clearTimeout(delay); reject(new Error('Cancelled'));}, {once:true});
+          });
+          timer = setTimeout(() => controller.abort(), 20000);
         }
         const type = (res.headers.get("content-type") || "").toLowerCase();
         const binary = type.startsWith("image/") || type.startsWith("audio/") || type.startsWith("video/")
@@ -66,7 +76,7 @@ _FETCH_JS = r"""
           text = await res.text();
           if (text.length > 16000000) throw new Error("Response exceeds 16 MB; request a smaller page.");
         }
-        found[index] = { url, final_url: res.url, status: res.status, text, requests, throttled, elapsed_ms: performance.now() - started };
+        found[index] = { url, final_url: res.url, status: res.status, text, requests, throttled, retry_after: [429,503].includes(res.status) ? retryAfter : 0, elapsed_ms: performance.now() - started };
       } catch (err) {
         found[index] = { url, status: 0, text: "", error: String(err), requests, throttled, elapsed_ms: performance.now() - started };
       } finally {
@@ -96,8 +106,8 @@ _METADATA_JS = r"""
       const index = cursor++, url = urls[index];
       const controller = new AbortController();
       (window.__wbControllers ||= new Set()).add(controller);
-      const timer = setTimeout(() => controller.abort(), 20000);
-      let requests = 0, throttled = 0;
+      let timer = setTimeout(() => controller.abort(), 20000);
+      let requests = 0, throttled = 0, retryAfter = 0;
       try {
         if (new URL(url).origin !== location.origin) throw new Error("External file metadata blocked");
         // The Learn attachment API rejects HEAD with a redirect lacking Location.
@@ -115,18 +125,26 @@ _METADATA_JS = r"""
             if ([429, 503].includes(res.status)) throttled++;
             // Never read file bodies, including when a server ignores Range.
             if (res.body) await res.body.cancel();
-            if (![429, 503].includes(res.status) || attempt === 2) break;
-            const retry = Number(res.headers.get("retry-after")) || 2 ** attempt;
-            await new Promise(resolve => setTimeout(resolve, Math.min(retry, 8) * 1000));
+            if (![429, 503].includes(res.status)) break;
+            const raw = res.headers.get('retry-after');
+            const retry = Number(raw) || Math.max(0, (Date.parse(raw) - Date.now()) / 1000) || 2 ** attempt;
+            retryAfter = retry;
+            if (retry > 8 || attempt === 2) break;
+            clearTimeout(timer);
+            await new Promise((resolve, reject) => {
+              const delay = setTimeout(resolve, retry * 1000);
+              controller.signal.addEventListener('abort', () => {clearTimeout(delay); reject(new Error('Cancelled'));}, {once:true});
+            });
+            timer = setTimeout(() => controller.abort(), 20000);
           }
           const headers = {};
           for (const h of ["content-type", "content-length", "content-range", "content-encoding", "content-disposition"])
             headers[h] = res.headers.get(h);
           row = {url, final_url:res.url, status:res.status, headers};
-          if (method === "GET" || (res.status === 200 && /^[0-9]+$/.test(headers["content-length"] || ""))
+          if ([429,503].includes(res.status) || method === "GET" || (res.status === 200 && /^[0-9]+$/.test(headers["content-length"] || ""))
               || [401, 403, 404].includes(res.status)) break;
         }
-        found[index] = {...row, requests, throttled};
+        found[index] = {...row, requests, throttled, retry_after: row && [429,503].includes(row.status) ? retryAfter : 0};
       } catch (error) {
         found[index] = {url, status:0, requests, throttled};
       } finally {
@@ -655,6 +673,48 @@ class WebSession:
         return self._run_batch_script(script, key)
 
     def _run_batch_script(self, script: str, key: str) -> list[dict[str, Any]]:
+        totals = {}
+        completed = {}
+        order = []
+        for attempt in range(3):
+            self._wait_for_origin()
+            rows = self._execute_batch_script(script, key)
+            if not order:
+                order = [row['url'] for row in rows]
+            pending = []
+            wait = 0
+            for row in rows:
+                url = row['url']
+                counts = totals.setdefault(url, [0, 0])
+                counts[0] += int(row.get('requests') or 1)
+                counts[1] += int(row.get('throttled') or 0)
+                row.update(requests=counts[0], throttled=counts[1])
+                completed[url] = row
+                delay = float(row.get('retry_after') or 0)
+                if row.get('status') in (429,503) and delay > 8:
+                    pending.append(url)
+                    wait = max(wait, delay)
+            if wait:
+                _origin_retry_until[self.base_url] = max(_origin_retry_until.get(self.base_url, 0), time.time() + wait)
+                self.concurrency = max(4, self.concurrency // 2)
+            if not pending or attempt == 2:
+                return [completed[url] for url in order]
+            # Only retry deferred URLs, retaining successful responses and counts.
+            previous_urls = json.dumps([row['url'] for row in rows])
+            script = script.replace('urls = ' + previous_urls, 'urls = ' + json.dumps(pending), 1)
+        return []
+
+    def _wait_for_origin(self):
+        announced = False
+        while time.time() < _origin_retry_until.get(self.base_url, 0):
+            self._check_cancelled()
+            if not announced:
+                until = time.strftime('%H:%M:%S', time.localtime(_origin_retry_until[self.base_url]))
+                self._tell(f'Blackboard asked us to wait until {until}. You can keep browsing or cancel.')
+                announced = True
+            time.sleep(.1)
+
+    def _execute_batch_script(self, script: str, key: str) -> list[dict[str, Any]]:
         host.eval_js(script, timeout=20)
         deadline = time.time() + 45
         delay = .03

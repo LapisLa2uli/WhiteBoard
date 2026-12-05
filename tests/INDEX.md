@@ -38,6 +38,7 @@ Python and JavaScript regression checks. Run them from the repository root with 
 | [test_network.py](test_network.py) | Regression checks for network. |
 | [test_persistence.py](test_persistence.py) | Regression checks for persistence. |
 | [test_resource_paths.py](test_resource_paths.py) | Regression checks for resource paths. |
+| [test_retry_deadlines.py](test_retry_deadlines.py) | Regression checks for retry deadlines. |
 | [test_secrets.py](test_secrets.py) | Regression checks for secrets. |
 | [test_session_expiry.py](test_session_expiry.py) | Regression checks for session expiry. |
 | [test_staged_loading.py](test_staged_loading.py) | Regression checks for staged loading. |

@@ -7,6 +7,14 @@ import server
 
 
 class DownloadQueue(unittest.TestCase):
+    def test_refresh_launch_reserves_session_before_starting_worker(self):
+        def start(**kwargs):
+            self.assertTrue(server._download_lock.locked())
+            return {'busy': True}
+        with patch.object(server, 'start_refresh', side_effect=start):
+            self.assertTrue(server.handle('/api/refresh', {})['busy'])
+        self.assertFalse(server._download_lock.locked())
+
     def test_waits_for_crawler_and_cancels_without_browser_navigation(self):
         done = threading.Event()
         cancel = threading.Event()

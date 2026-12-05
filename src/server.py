@@ -1198,9 +1198,14 @@ def handle(path: str, body: dict | None = None) -> dict:
         if _google.get("busy"):
             raise RuntimeError("Wait for Google sync to finish before signing out.")
         from accounts import logout
-        logout(bool(payload.get("keep_offline")), payload.get("keep_crawl_cache") is not False)
-        _google['status'] = ''
-        return _state()
+        if not _download_lock.acquire(blocking=False):
+            raise RuntimeError('Cancel the download or wait for it to finish first.')
+        try:
+            logout(bool(payload.get("keep_offline")), payload.get("keep_crawl_cache") is not False)
+            _google['status'] = ''
+            return _state()
+        finally:
+            _download_lock.release()
     if route == "/api/state":
         return _state()
     if route == "/api/cancel":
@@ -1219,15 +1224,18 @@ def handle(path: str, body: dict | None = None) -> dict:
         return blank._google_sync(payload)
     if route == "/api/google/signout":
         return blank._google_signout()
-    if route == "/api/login":
-        return start_login(
-            str(payload.get("username") or ""),
-            str(payload.get("password") or ""),
-            str(payload.get("base_url") or ""),
-            interactive=bool(payload.get("interactive")),
-        )
-    if route == "/api/refresh":
-        return start_refresh(full=payload.get("full") is True, retry_failed=payload.get('retry_failed') is True)
+    if route in {'/api/login', '/api/refresh'}:
+        if route == '/api/login' and _google.get('busy'):
+            raise RuntimeError('Cancel Google sign-in or wait for Google sync before switching accounts.')
+        if not _download_lock.acquire(blocking=False):
+            raise RuntimeError('Cancel the download or wait for it to finish first.')
+        try:
+            if route == '/api/refresh':
+                return start_refresh(full=payload.get('full') is True, retry_failed=payload.get('retry_failed') is True)
+            return start_login(str(payload.get('username') or ''), str(payload.get('password') or ''),
+                               str(payload.get('base_url') or ''), interactive=bool(payload.get('interactive')))
+        finally:
+            _download_lock.release()
     if route == "/api/open":
         return _open_page(payload)
     if route == "/api/assignments":

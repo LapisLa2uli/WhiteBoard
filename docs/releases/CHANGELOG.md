@@ -26,6 +26,7 @@ headings below. Packaging and GitHub Releases copy this text.
 - Refresh reuses unchanged course files and checks for added, edited, moved, and removed content. Settings now includes **Full refresh**, and file details are rechecked daily.
 
 ### Bugfixes
+- Starting refresh or switching accounts reserves the school session before a queued download can begin.
 - Back also restores keyboard focus after expanding folders in Tree view or revealing selected folders.
 - Server retry pauses also apply after a final short retry; fallback retries use small randomized delays to avoid repeated bursts.
 - Verified file links are saved before size checks, so cancelling metadata loading does not discard the completed crawl work.

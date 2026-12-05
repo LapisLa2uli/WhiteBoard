@@ -29,6 +29,7 @@ Python and JavaScript regression checks. Run them from the repository root with 
 | [test_calendar_classification.py](test_calendar_classification.py) | Regression checks for calendar classification. |
 | [test_content_checkpoint.py](test_content_checkpoint.py) | Regression checks for content checkpoint. |
 | [test_download_provenance.py](test_download_provenance.py) | Regression checks for download provenance. |
+| [test_download_queue.py](test_download_queue.py) | Regression checks for download queue. |
 | [test_downloads.py](test_downloads.py) | Regression checks for downloads. |
 | [test_embedded_content.py](test_embedded_content.py) | Regression checks for embedded content. |
 | [test_file_sizes.py](test_file_sizes.py) | Regression checks for file sizes. |

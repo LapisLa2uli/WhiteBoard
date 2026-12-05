@@ -865,13 +865,25 @@ def _write_folder_zip(session, downloads: Path, folder, files: list, by_id: dict
     return dest.name
 
 
+def _wait_for_download_session() -> bool:
+    """Reserve the one download slot while the crawler owns the hidden browser."""
+    import crawl
+    if crawl.progress.get('busy') or not crawl._done.is_set():
+        _download_progress('files — next after refresh', 0, track='main', phase='Queued')
+        while crawl.progress.get('busy') or not crawl._done.is_set():
+            if _download_cancel.wait(.1):
+                _download_progress('files', 0, done=True, track='main', phase='Cancelled')
+                return False
+    return not _download_cancel.is_set()
+
+
 def _download_files(body: dict) -> dict:
     from crawl import progress as job
     from present import load_snapshot
     from session import WebSession
 
-    if job.get("busy"):
-        return {"ok": False, "message": "Wait until refresh finishes, then download."}
+    if not _wait_for_download_session():
+        return {"ok": False, "message": "Download cancelled."}
     wanted = {str(item) for item in (body.get("ids") or []) if str(item)}
     folder_ids = [str(item) for item in (body.get("folders") or []) if str(item)]
     snapshot = load_snapshot()
@@ -919,6 +931,9 @@ def _download_files(body: dict) -> dict:
     session.cancel_event = _download_cancel
     try:
         session.prepare()
+        session.require_authenticated()
+        if snapshot.user_id and str(session.user.get('id') or '') != snapshot.user_id:
+            raise RuntimeError('The Blackboard account changed. Sign in again before downloading.')
     except Exception as exc:
         _download_progress("files", 1, done=True, track="main", phase="Downloading")
         return {"ok": False, "message": str(exc) or "Sign in, then try the download again."}
@@ -955,7 +970,7 @@ def _download_files(body: dict) -> dict:
         for index, node in enumerate(loose):
             session._check_cancelled()
             name = _download_filename(node)
-            _download_progress(name, index / total, track="main")
+            _download_progress(f'{name} ({index + 1}/{total})', index / total, track="main", phase='Downloading')
             dest = _inside(_unique_path(folder_dir / name), folder_dir)
             if dest is None:
                 errors.append(f"{name}: invalid file name")

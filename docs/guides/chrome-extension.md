@@ -1,5 +1,7 @@
 # WhiteBoard for Blackboard — Chrome extension preview
 
+> The extension is now maintained in [SHSIDWhiteBoard/WhiteBoard-extension](https://github.com/SHSIDWhiteBoard/WhiteBoard-extension). Use its [current installation and development guide](https://github.com/SHSIDWhiteBoard/WhiteBoard-extension/blob/main/docs/chrome-extension.md). This document records the original desktop-repository integration.
+
 The extension puts WhiteBoard's dashboard directly over Blackboard's browsing
 pages. You sign in on Blackboard as usual, in your existing Chrome profile.
 There is no separate WhiteBoard login, desktop helper, or password store.

@@ -7,19 +7,20 @@ The current application source is in [`src/`](src/INDEX.md). Run commands below 
 Sign in with your school URL, username, and password. The app is for your own account only. Follow your school's rules for automated access. Course materials stay on Blackboard; do not republish them.
 ## Download the desktop app
 
-[GitHub releases](https://github.com/LapisLa2uli/WhiteBoard/releases) provide the Windows x64 installer and separate Intel and Apple silicon Mac disk images. Version 0.5.0 changes are documented in the [changelog](docs/releases/CHANGELOG.md). Check the release notes for signing status and platform validation.
+[GitHub releases](https://github.com/SHSIDWhiteBoard/WhiteBoard/releases) provide the Windows x64 installer and separate Intel and Apple silicon Mac disk images. Version 0.5.0 changes are documented in the [changelog](docs/releases/CHANGELOG.md). Check the release notes for signing status and platform validation.
 
-## Chrome extension preview
+## WhiteBoard projects
 
-WhiteBoard can now replace Blackboard's browsing interface directly in Chrome,
-using your existing school session. Build with `python tools/build_extension.py`,
-then use **Load unpacked** at `chrome://extensions` to select
-`dist/WhiteBoard-extension`. Sign in on Blackboard normally.
+The [SHSIDWhiteBoard organization](https://github.com/SHSIDWhiteBoard) maintains both versions:
 
-See the [installation, features, privacy and testing guide](docs/guides/chrome-extension.md).
-Submissions and tests keep their original Blackboard pages; the top bar lets you
-return to Original Blackboard at any time. This preview is not yet on the Chrome
-Web Store.
+- [WhiteBoard](https://github.com/SHSIDWhiteBoard/WhiteBoard): this desktop app, with Windows, Intel Mac and Apple silicon installers.
+- [WhiteBoard-extension](https://github.com/SHSIDWhiteBoard/WhiteBoard-extension): the standalone Chrome extension, with its own builder, tests and installation guide.
+
+The extension uses your existing Blackboard browser session and keeps submissions
+and tests on the original school pages. It is an unpacked development preview,
+not a Chrome Web Store release. Clone the extension repository for extension
+work; it includes its own interface assets and needs no desktop checkout.
+The extension files retained here are the original integration snapshot.
 
 ## Run it
 ### Windows

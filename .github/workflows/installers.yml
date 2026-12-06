@@ -111,8 +111,8 @@ jobs:
           Set-Content -LiteralPath $sentinel -Value 'preserve-user-data'
           $previous = Join-Path $env:RUNNER_TEMP 'WhiteBoard-0.4.0-Setup.exe'
           $checksums = Join-Path $env:RUNNER_TEMP 'previous-checksums.txt'
-          Invoke-WebRequest 'https://github.com/LapisLa2uli/WhiteBoard/releases/download/v0.4.0/WhiteBoard-0.4.0-Setup.exe' -OutFile $previous
-          Invoke-WebRequest 'https://github.com/LapisLa2uli/WhiteBoard/releases/download/v0.4.0/SHA256SUMS-windows.txt' -OutFile $checksums
+          Invoke-WebRequest 'https://github.com/SHSIDWhiteBoard/WhiteBoard/releases/download/v0.4.0/WhiteBoard-0.4.0-Setup.exe' -OutFile $previous
+          Invoke-WebRequest 'https://github.com/SHSIDWhiteBoard/WhiteBoard/releases/download/v0.4.0/SHA256SUMS-windows.txt' -OutFile $checksums
           $expected = ((Get-Content $checksums | Where-Object { $_ -match 'WhiteBoard-0\.4\.0-Setup\.exe$' }) -split '\s+')[0]
           if ((Get-FileHash $previous -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'Previous installer checksum mismatch' }
           foreach ($candidate in @($previous, $setup, $setup)) {

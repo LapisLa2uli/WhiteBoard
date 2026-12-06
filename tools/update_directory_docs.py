@@ -45,6 +45,7 @@ DIRECTORIES = {
 }
 
 FILES = {
+    "review-0.5.0.md": "Published 0.5.0 installers, exact build evidence, signing approval and validation limits.",
     "probe_extension.py": "Runs a disposable synthetic Chromium extension experiment for session requests and frontend reuse.",
     "chrome-extension-feasibility.md": "Evaluates an in-Blackboard extension, code reuse, migration architecture and adoption tradeoffs.",
     "extension-feasibility-2026-12-06.json": "Aggregate results from the disposable Manifest V3 session and frontend reuse experiment.",

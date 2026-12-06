@@ -67,3 +67,10 @@ The previous Flet app, its installer, and its tests are in archive/original/.
 The owner explicitly approved publishing 0.4.0 without production signing.
 Windows is unsigned; macOS retains its ad-hoc signature and is not notarized.
 The published release notes disclose this status. This is specific to 0.4.0.
+
+0.5.0 signing exception
+----------------------
+The owner explicitly approved publishing the completed 0.5.0 candidates with
+unsigned Windows and ad-hoc signed, unnotarized Intel and Apple silicon Mac apps.
+The release notes disclose these limitations. This approval is specific to 0.5.0;
+production signing requirements remain in place for future versions.

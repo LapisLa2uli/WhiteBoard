@@ -82,3 +82,8 @@ Mac checksum and build metadata filenames include `macos-x64` or `macos-arm64`
 to prevent collisions. CI uses Windows Server 2022, macOS 15 Intel and macOS 15
 Apple silicon runners. Native build success does not establish compatibility with
 every older operating-system version.
+
+The owner explicitly approved the published 0.5.0 installers with the same
+signing limitations as 0.4.0: Windows unsigned, both Mac apps ad-hoc signed and
+not notarized. See the [0.5.0 release record](../docs/releases/review-0.5.0.md)
+for the exact built revision, checksums, validation and remaining limits.

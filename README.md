@@ -5,6 +5,10 @@ WhiteBoard is a personal desktop dashboard for your own Blackboard account. It o
 The current application source is in [`src/`](src/INDEX.md). Run commands below from the repository root. The [directory index](INDEX.md) describes the project, and [docs/](docs/INDEX.md) groups architecture, guides, development notes, research, and release records. The previous Flet app is archived in [`archive/original`](archive/original).
 
 Sign in with your school URL, username, and password. The app is for your own account only. Follow your school's rules for automated access. Course materials stay on Blackboard; do not republish them.
+## Download the desktop app
+
+[GitHub releases](https://github.com/LapisLa2uli/WhiteBoard/releases) provide the Windows x64 installer and separate Intel and Apple silicon Mac disk images. Version 0.5.0 changes are documented in the [changelog](docs/releases/CHANGELOG.md). Check the release notes for signing status and platform validation.
+
 ## Run it
 ### Windows
 You need Windows and Python 3.10 or newer. WebView2, which ships with Microsoft Edge, is used for the window and for Blackboard. No extra packages are required.
@@ -18,12 +22,12 @@ That opens the WhiteBoard window and creates a Desktop shortcut and a Start menu
 Your courses stay in `%USERPROFILE%\.whiteboard_slim`. The archived app used a different folder and is not read.
 
 ### macOS
-Open the `.dmg` and Control-click → “Open” to run WhiteBoard. 
-- Drag it along the arrow to the Applications folder to install. 
-- You can, however, run it directly from the DMG (or anywhere else). 
+Choose **Intel** for an Intel Mac or **AppleSilicon** for an M-series Mac, then open the `.dmg`. Follow the release notes for the signing status and any macOS security prompt.
+- Drag it along the arrow to the Applications folder to install.
+- You can, however, run it directly from the DMG (or anywhere else).
 - No dependencies required beyond a functioning macOS system.
 
-Your courses stay in `~/.config/whiteboard`. 
+Your courses stay in `~/.config/whiteboard`.
 
 Accounts keep separate saved data. Use **Account → Sign out** to clear the session and choose whether to retain an offline dashboard. School passwords are not saved. Previously saved passwords from the retired separate-browser feature are removed on startup. Session credentials remain protected with Windows DPAPI or macOS Keychain.
 

@@ -1,7 +1,7 @@
 """Release identity shared by the UI and both package builders."""
 import json
 
-APP_VERSION = "0.4.0"
+APP_VERSION = "0.5.0"
 
 
 def build_info():

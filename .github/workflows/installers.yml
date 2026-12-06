@@ -16,11 +16,19 @@ jobs:
           - platform: windows
             runner: windows-2022
             architecture: x64
-          - platform: macos
+            package: Setup.exe
+          - platform: macos-arm64
             runner: macos-15
             architecture: arm64
+            native_arch: arm64
+            package: AppleSilicon.dmg
+          - platform: macos-x64
+            runner: macos-15-intel
+            architecture: x64
+            native_arch: x86_64
+            package: Intel.dmg
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -70,15 +78,17 @@ jobs:
         if: matrix.platform == 'windows'
         run: ./packaging/build_windows.ps1 -Python python
       - name: Verify Keychain on macOS
-        if: matrix.platform == 'macos'
+        if: runner.os == 'macOS'
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p test_secrets.py -v
-      - name: Build and smoke-test Apple silicon
-        if: matrix.platform == 'macos'
+      - name: Build and smoke-test macOS
+        if: runner.os == 'macOS'
+        env:
+          WHITEBOARD_ARCH: ${{ matrix.native_arch }}
         shell: bash
         run: PYTHON="$(command -v python)" bash packaging/build_macos.sh
-      - name: Install, reinstall and uninstall Windows setup
+      - name: Install, upgrade from 0.4.0, reinstall and uninstall Windows setup
         if: matrix.platform == 'windows'
         shell: pwsh
         run: |
@@ -87,27 +97,45 @@ jobs:
           $setup = Join-Path $PWD "dist/WhiteBoard-$version-Setup.exe"
           $installed = Join-Path $env:RUNNER_TEMP 'WhiteBoard acceptance'
           $env:WHITEBOARD_DATA_DIR = Join-Path $env:RUNNER_TEMP 'whiteboard-acceptance-profile'
-          foreach ($pass in 1..2) {
-            $process = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS=',"/DIR=`"$installed`"") -WindowStyle Hidden -PassThru
+          New-Item -ItemType Directory -Path $env:WHITEBOARD_DATA_DIR -Force | Out-Null
+          $sentinel = Join-Path $env:WHITEBOARD_DATA_DIR 'upgrade-sentinel.txt'
+          Set-Content -LiteralPath $sentinel -Value 'preserve-user-data'
+          $previous = Join-Path $env:RUNNER_TEMP 'WhiteBoard-0.4.0-Setup.exe'
+          $checksums = Join-Path $env:RUNNER_TEMP 'previous-checksums.txt'
+          Invoke-WebRequest 'https://github.com/LapisLa2uli/WhiteBoard/releases/download/v0.4.0/WhiteBoard-0.4.0-Setup.exe' -OutFile $previous
+          Invoke-WebRequest 'https://github.com/LapisLa2uli/WhiteBoard/releases/download/v0.4.0/SHA256SUMS-windows.txt' -OutFile $checksums
+          $expected = ((Get-Content $checksums | Where-Object { $_ -match 'WhiteBoard-0\.4\.0-Setup\.exe$' }) -split '\s+')[0]
+          if ((Get-FileHash $previous -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'Previous installer checksum mismatch' }
+          foreach ($candidate in @($previous, $setup, $setup)) {
+            $process = Start-Process -FilePath $candidate -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS=',"/DIR=`"$installed`"") -WindowStyle Hidden -PassThru
             if (-not $process.WaitForExit(120000)) { Stop-Process -Id $process.Id; throw 'Setup timed out' }
             if ($process.ExitCode -ne 0) { throw "Setup failed: $($process.ExitCode)" }
             $exe = Join-Path $installed 'WhiteBoard.exe'
             $process = Start-Process -FilePath $exe -ArgumentList '--selftest' -WindowStyle Hidden -PassThru
             if (-not $process.WaitForExit(120000)) { Stop-Process -Id $process.Id; throw 'Installed app timed out' }
             if ($process.ExitCode -ne 0) { throw "Installed app failed: $($process.ExitCode)" }
+            if ($candidate -eq $setup) {
+              $info = Get-Content (Join-Path $installed '_internal/build-info.json') | ConvertFrom-Json
+              if ($info.version -ne $version -or $info.revision -ne $env:GITHUB_SHA) { throw 'Installed version/revision mismatch' }
+            }
+            if ((Get-Content $sentinel) -ne 'preserve-user-data') { throw 'Upgrade modified profile data' }
           }
           $uninstaller = Join-Path $installed 'unins000.exe'
           $process = Start-Process -FilePath $uninstaller -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -WindowStyle Hidden -PassThru
           if (-not $process.WaitForExit(120000)) { Stop-Process -Id $process.Id; throw 'Uninstall timed out' }
           if ($process.ExitCode -ne 0) { throw "Uninstall failed: $($process.ExitCode)" }
           if (Test-Path -LiteralPath $exe) { throw 'Uninstall left the application executable behind' }
-      - name: Verify and install Apple silicon disk image
-        if: matrix.platform == 'macos'
+          if ((Get-Content $sentinel) -ne 'preserve-user-data') { throw 'Uninstall removed profile data' }
+      - name: Verify and install macOS disk image
+        if: runner.os == 'macOS'
+        env:
+          PACKAGE_SUFFIX: ${{ matrix.package }}
+          NATIVE_ARCH: ${{ matrix.native_arch }}
         shell: bash
         run: |
           set -euo pipefail
           version="$(python -c 'from src.version import APP_VERSION; print(APP_VERSION)')"
-          dmg="$PWD/dist/WhiteBoard-$version-AppleSilicon.dmg"
+          dmg="$PWD/dist/WhiteBoard-$version-$PACKAGE_SUFFIX"
           work="$(mktemp -d)"
           trap 'hdiutil detach "$work/mount" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
           hdiutil verify "$dmg"
@@ -115,19 +143,26 @@ jobs:
           [[ -L "$work/mount/Applications" ]] || { echo 'Missing Applications shortcut' >&2; exit 1; }
           ditto "$work/mount/WhiteBoard.app" "$work/WhiteBoard.app"
           hdiutil detach "$work/mount"
+          # Replacing an installed bundle must also produce a runnable app.
+          hdiutil attach -readonly -nobrowse -mountpoint "$work/mount" "$dmg"
+          ditto "$work/mount/WhiteBoard.app" "$work/WhiteBoard.app"
+          hdiutil detach "$work/mount"
           codesign --verify --deep --strict "$work/WhiteBoard.app"
+          [[ "$(lipo -archs "$work/WhiteBoard.app/Contents/MacOS/WhiteBoard")" == "$NATIVE_ARCH" ]]
+          [[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$work/WhiteBoard.app/Contents/Info.plist")" == "$version" ]]
           WHITEBOARD_DATA_DIR="$work/profile" "$work/WhiteBoard.app/Contents/MacOS/WhiteBoard" --selftest
       - name: Collect installers and release metadata
         shell: python
         env:
           PLATFORM: ${{ matrix.platform }}
+          PACKAGE_SUFFIX: ${{ matrix.package }}
         run: |
           import hashlib, json, os, shutil, sys
           from pathlib import Path
           sys.path.insert(0, str(Path.cwd()))
           from src.version import APP_VERSION
           platform = os.environ['PLATFORM']
-          filename = f'WhiteBoard-{APP_VERSION}-' + ('Setup.exe' if platform == 'windows' else 'AppleSilicon.dmg')
+          filename = f'WhiteBoard-{APP_VERSION}-' + os.environ['PACKAGE_SUFFIX']
           target = Path('release-artifacts')
           target.mkdir()
           package = Path('dist') / filename
@@ -141,7 +176,7 @@ jobs:
           digest = hashlib.sha256(package.read_bytes()).hexdigest()
           (target / f'SHA256SUMS-{platform}.txt').write_text(f'{digest}  {filename}\n')
       - name: Native macOS crash diagnostics
-        if: failure() && matrix.platform == 'macos'
+        if: failure() && runner.os == 'macOS'
         shell: bash
         run: |
           python - <<'PY'

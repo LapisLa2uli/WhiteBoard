@@ -38,6 +38,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Create isolated build environment
+        shell: python
+        run: |
+          import os, subprocess, sys
+          from pathlib import Path
+          subprocess.run([sys.executable, '-m', 'venv', '.venv'], check=True)
+          binaries = Path('.venv') / ('Scripts' if sys.platform == 'win32' else 'bin')
+          with open(os.environ['GITHUB_PATH'], 'a') as output:
+              output.write(str(binaries.resolve()) + '\n')
       - name: Install pinned build dependencies
         run: python -m pip install -r packaging/requirements-build.txt
       - name: Audit dependencies and record inventory

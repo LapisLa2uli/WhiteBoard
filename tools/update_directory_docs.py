@@ -45,6 +45,9 @@ DIRECTORIES = {
 }
 
 FILES = {
+    "probe_extension.py": "Runs a disposable synthetic Chromium extension experiment for session requests and frontend reuse.",
+    "chrome-extension-feasibility.md": "Evaluates an in-Blackboard extension, code reuse, migration architecture and adoption tradeoffs.",
+    "extension-feasibility-2026-12-06.json": "Aggregate results from the disposable Manifest V3 session and frontend reuse experiment.",
     "app-evaluation-followup-2026-12-06.md": "Implementation map, live measurements, regression results and remaining platform limits for the evaluation fixes.",
     "app-evaluation-followup-2026-12-06.json": "Aggregate live request metrics, presentation timings and dependency audit for the evaluation follow-up.",
     "storage_controls.py": "Inspects account storage and clears only scoped course caches and backups.",

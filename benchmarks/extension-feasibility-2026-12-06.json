@@ -1,0 +1,26 @@
+{
+  "evaluated_revision": "28a2e61",
+  "environment": "Bundled Playwright Chromium, headless, disposable profile, Manifest V3",
+  "data": "Synthetic HTTPS school origin and cookies; UI backend fixture, not a ported crawler",
+  "results": {
+    "authenticated": true,
+    "bridge": true,
+    "httpOnlyHidden": true,
+    "requests": [
+      {
+        "session_sent": true,
+        "xsrf_sent": true
+      }
+    ],
+    "page_cannot_read_isolated_fetch": true,
+    "native_page_preserved": true,
+    "shadow_ui": true,
+    "existing_ui_extension_iframe": true,
+    "existing_ui_search": true,
+    "synthetic_strict_page_csp": true,
+    "worker_stored_result": {
+      "authenticated": true,
+      "status": 200
+    }
+  }
+}

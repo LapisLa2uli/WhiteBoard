@@ -12,6 +12,7 @@ NSBundle.mainBundle() resolves and the window opens.
 """
 
 import os
+import platform
 import sys
 from pathlib import Path
 
@@ -104,7 +105,7 @@ exe = EXE(
     upx=False,
     console=False,
     disable_windowed_traceback=False,
-    target_arch="arm64",
+    target_arch=os.environ.get("WHITEBOARD_ARCH", platform.machine()),
     codesign_identity=os.environ.get("SIGN_ID") or None,
     entitlements_file=os.environ.get("WHITEBOARD_ENTITLEMENTS") or None,
 )

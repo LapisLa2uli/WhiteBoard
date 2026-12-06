@@ -17,7 +17,7 @@ def prepare(target, release=False):
     if marker not in notes:
         raise SystemExit('Current version is missing from CHANGELOG.md')
     section = notes.split(marker, 1)[1].split('\n## [', 1)[0]
-    for heading in ('Added features', 'Bugfixes', 'Other changes'):
+    for heading in ('New features', 'Bugfixes', 'Other changes'):
         if f'### {heading}' not in section:
             raise SystemExit(f'Missing changelog heading: {heading}')
     for resource in ('index.html', 'app.js', 'app.css', 'tabs.html', 'tabs.js', 'logo.png'):
@@ -30,7 +30,7 @@ def prepare(target, release=False):
     if release and not (ROOT / 'authid.txt').is_file():
         raise SystemExit('Release builds require the public Google desktop OAuth configuration in authid.txt')
     payload = {'version': APP_VERSION, 'revision': revision + ('-dirty' if dirty else ''),
-               'platform': target, 'python': platform.python_version()}
+               'platform': target, 'architecture': platform.machine(), 'python': platform.python_version()}
     output = ROOT / 'build' / target / 'build-info.json'
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(payload, indent=2) + '\n', encoding='utf-8')

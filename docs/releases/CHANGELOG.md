@@ -1,73 +1,59 @@
 # Changelog
 
-Summarized major changes for each WhiteBoard release, compared with the version before it.
-Write for someone using the app, not for developers. Every version needs the three
-headings below. Packaging and GitHub Releases copy this text.
+User-visible changes compared with the previous published version.
 
 ## [Unreleased]
 
-### Added features
+### New features
 - A Chrome extension preview brings WhiteBoard's dashboard, assignments, calendar, grades and searchable course files directly onto Blackboard. It uses your existing browser sign-in and includes an Original Blackboard switch. Native pages handle submissions, tests and downloads. See the Chrome extension guide for installation and current limits.
-- Contents shows reuse/change counts, unknown sizes and incomplete courses with reasons. Retry failed courses checks those sections without reloading other courses, grades or deadlines.
-- Inspect local storage for each account in Settings, including category sizes and update dates, and clear cached course data with confirmation.
-- Queue a download while files are being indexed, with visible waiting status and Cancel. Downloads start when refresh releases the school browser.
-- Open graded and pending assignments in Blackboard directly from Grades. Entries without an available assignment link offer **Open course grades**.
-- Contents has a dedicated **Selected items** view with course paths, search, pagination, and sorting by name, course, type, or upload date in either direction. Review selections across courses and uncheck items to remove them.
-- Links now open in Chrome first, then Edge on Windows or Safari on macOS, then WhiteBoard’s built-in viewer. Browser-specific and separate-profile options have been removed; you can still choose Built-in display directly.
-- Assignment details show instructions and links to embedded files, attachments, and other resources.
-- Browse and search saved course files while refresh runs. Newly discovered links appear before file sizes finish loading.
-- External Blackboard links check the browser’s school session automatically. Already signed in? The page opens directly. Otherwise, Blackboard continues to the requested page after sign-in, replacing the reminder popup and snooze.
-- Double-click a file in Contents to open it in tree, folder, column, or search views. The Open icon and keyboard Enter remain available.
-- Contents has a Back button that restores the previous folder, view, or search results, including filters and pagination.
-- Grades are grouped by course, with newest deadlines first by default. Reverse deadline order or choose alphabetical order within each course.
-- Sign-out can keep a local file index for faster next sign-in. After verifying the same school account, WhiteBoard checks for changes and reuses unchanged file details. Clear this option to remove the retained index.
-- Grades can be sorted by name, course, or assignment deadline in either direction. Cards distinguish deadlines from posted dates; missing deadlines stay at the end.
-- Course colors and deadline color codes now have a gradient picker with a live preview, hue/saturation/brightness sliders, and synchronized HEX input.
-- Contents search has an inline clear button, course include/exclude filters, and sorting by course or upload date. **Only this folder** appears while a search is active.
-- Refresh reuses unchanged course files and checks for added, edited, moved, and removed content. Settings now includes **Full refresh**; unchanged revisions remain reusable across days.
 
 ### Bugfixes
-- Starting refresh or switching accounts reserves the school session before a queued download can begin.
-- Back also restores keyboard focus after expanding folders in Tree view or revealing selected folders.
-- Server retry pauses also apply after a final short retry; fallback retries use small randomized delays to avoid repeated bursts.
-- Verified file links are saved before size checks, so cancelling metadata loading does not discard the completed crawl work.
-- Narrow windows show every navigation button with its label, wrapping onto rows instead of clipping Settings.
-- Unrelated browser requests no longer interrupt Google sign-in or show a false success message. Sign-in can be cancelled from Settings.
-- HTML coursework attachments download correctly; login redirects and unverified web pages are checked before saving.
-- Browse Contents folders with Enter or Space; Back returns focus to the folder you left.
-- Loading now honors long server-requested pauses, retries only deferred requests, and lets you cancel while waiting.
-- Successfully verified course files survive partial refresh failures and are reused next time, while failed course sections keep their previous saved copies.
-- Fixed Windows native window bindings that produced access-violation diagnostics during startup and document-tab checks. Release checks now reject unexpected native faults.
-- Loading now reduces parallel requests when Blackboard asks it to slow down, including when the first request fails but a retry succeeds.
-- Starting the app with an expired session opens sign-in directly, without briefly showing the saved dashboard.
-- Unchanged course files remain cached across days instead of being reloaded after 24 hours. Full refresh still forces a complete check.
-- Navigation stays clickable while loading. Assignments and deadlines are prepared for the first dashboard stage, and course/Contents views retry when their data changes during loading.
-- Contents opens saved PDF, attachment, and coursework links at their exact destination instead of converting file URLs into Blackboard's home page.
-- Unchanged files with failed attachment checks wait 30 minutes before retrying, avoiding repeated reloads on back-to-back startups. Full refresh retries immediately.
-- Pressing Return or Enter in the login form now submits your credentials, just like clicking **Sign in**.
-- Sign-in shows its progress bar even when a saved dashboard exists, including after session expiry and during school sign-in.
-- Signing out clears previous refresh errors and partial dashboard state, so an old session-expired message does not return after signing in again.
-- Dashboard events disappear at their planned start time without a refresh. Past events remain in Calendar, and overdue assignments remain visible.
-- Confirmed school session expiry automatically returns to sign-in, including while refreshing or checking an open dashboard. Connection failures keep the dashboard available.
-- Home shows upcoming events separately from assignments, with unverified entries in their own **Checking type** list.
-- Saved coursework links receive the corrected icons and URLs even when Blackboard refuses optional attachment checks during an upgrade.
-- Calendar submission links are classified before the dashboard first appears, while file downloads and sizes load later. Unverified entries show **Checking type** and stay visible when events are hidden.
-- Coursework in Contents is labeled **Assignment link** with a distinct icon and opens its submission/discussion page. Attached resources remain downloadable separately.
-- Embedded course media and documents are grouped under their source page with usable file names. Content pages and discussions open their proper Blackboard pages instead of broken file links.
-- Contents shows file sizes even when Blackboard omits them from its file list. Sizes are saved for unchanged files, empty files show **0 B**, and hovering over a size shows its exact byte count.
-- Calendar items with a submission page are treated as assignments, even when Blackboard labels them as events or their titles mention tests or reviews. Saved entries are corrected from their known submission links and indexed course content.
+- None yet.
 
 ### Other changes
-- Native actions validate input types and lengths before handling sign-in, page opening, refresh and account controls.
-- Settings shows time to deadlines and links, plus request counts, failures and retries by category. Repeated successful responses are reused within a refresh, with a bounded response cache.
-- Updated build tools with published security fixes; installer builds now check dependency advisories and retain an inventory.
-- Downloaded files and ZIPs now retain Internet-origin metadata for Windows and macOS security checks.
-- Large server responses and bursts of app actions now have memory and worker limits, protecting responsiveness under unusually heavy workloads.
-- Removed an unused login engine and tightened authenticated requests to the exact HTTPS school address.
-- Reorganized the source download with dedicated source and documentation folders, plus a guide to every maintained directory.
-- Tuned parallel loading using repeated live-school trials, favoring faster page and assignment loading while keeping automatic slowdown under server pressure.
-- Calendar now has separate **List / Calendar** and **Week / Month** choices. Both views follow the same week or month, with matching Previous, Next, and Today navigation.
-- Removed the separate School sign-in (SSO / MFA) option from the login page.
+- None yet.
+
+## [0.5.0] - 2026-12-06
+
+Changes since **0.4.0**, for the WhiteBoard desktop app.
+
+### New features
+- **Intel Mac support:** a native Intel Mac disk image joins the Windows x64 installer and Apple silicon Mac disk image. Choose the download that matches your computer.
+- **Faster repeat refreshes:** unchanged course files and their details are reused across days and app restarts. Refresh checks for added, edited, moved, and removed content; **Full refresh** forces a complete recheck.
+- **Keep the file index after sign-out:** optionally retain an account-specific index for faster next sign-in. WhiteBoard verifies the same school account before reuse; clearing the option removes that retained index.
+- **Browse while loading:** saved files are searchable during refresh, and newly discovered links appear before optional file-size checks finish. Contents shows reused/changed items, unknown sizes, and incomplete courses with explanations. **Retry failed courses** retries those sections without reloading other courses, grades, or deadlines.
+- **Selected items in Contents:** review selections across courses in one list, with course paths, search, pagination, and sorting by name, course, type, or upload date. Uncheck an item to remove it from the selection.
+- **Better Contents navigation:** double-click files or press Enter to open them; use **Back** to restore the previous folder, view, search, filters, and page. Search has a clear button, course include/exclude filters, and course/date sorting.
+- **Assignment instructions and resources:** assignment details include readable instructions plus links to embedded files, attachments, and other resources. Coursework links have distinct icons and open their submission or discussion page.
+- **More useful Grades:** entries are grouped by course and can be sorted by name, course, or assignment deadline in either direction, with newest deadlines first by default. Open graded or pending assignments directly in Blackboard, with a course-grades fallback when no assignment link is available.
+- **Queued downloads:** request downloads while indexing is active, see their waiting status, and cancel them. They start when refresh releases the school session.
+- **Storage controls:** inspect each account's local data by category, size, and update time in Settings, and clear cached course data with confirmation.
+- **Color picker:** choose course and deadline colors using a gradient, hue/saturation/brightness controls, a live preview, or synchronized HEX input.
+
+### Bugfixes
+- **Reliable startup and sign-in:** expired sessions open sign-in directly without flashing the old dashboard. Confirmed session expiry returns to sign-in during use, while connection failures alone keep the dashboard available. Enter/Return submits the login form, and progress remains visible when a dashboard was previously saved.
+- **Clean account transitions:** sign-out clears stale errors and partial loading state; late responses from the previous session cannot overwrite the new one. Starting refresh or switching accounts reserves the school session before queued downloads can begin.
+- **Responsive navigation:** pages remain clickable during indexing and refresh their data when a newer loading stage arrives. Narrow windows retain all labeled navigation buttons instead of clipping Settings.
+- **Correct assignment/event classification:** submission links are classified before the first dashboard stage, including school entries mislabeled as events. Unverified entries remain visible under **Checking type**. Home separates assignments from events; events disappear at their start time while history stays in Calendar and overdue assignments remain visible.
+- **Working file and coursework links:** saved PDFs, attachments, discussions, and embedded documents open at their exact destinations instead of Blackboard's home page or broken links. Cached coursework links and icons are repaired even when optional attachment checks fail.
+- **Accurate file sizes:** Contents discovers sizes omitted by Blackboard, saves them for unchanged files, displays empty files as **0 B**, and shows exact bytes on hover.
+- **Resilient partial refreshes:** verified file links are saved before size checks. Cancellation or failure preserves completed work and the previous files for unsuccessful course sections. Unchanged failed attachment checks back off between restarts; Full refresh retries immediately.
+- **Respect school server limits:** loading reduces concurrency after throttling, honors long server-requested waits, retries only deferred requests, and remains cancellable while waiting. Final retry cooldowns and randomized fallback delays prevent repeated bursts.
+- **Correct HTML downloads:** legitimate HTML coursework attachments can be saved; login redirects and unverified web pages are rejected instead of becoming downloaded files.
+- **Keyboard access:** Enter/Space opens Contents folders, and Back restores focus across folder expansion, view changes, and selected-folder navigation.
+- **Safer Google sign-in:** unrelated browser requests no longer interrupt authorization or falsely report success. Google sign-in can be cancelled from Settings.
+- **Windows native stability:** corrected window API bindings that produced access-violation diagnostics during startup and document-tab checks. Packaged checks now reject unexpected native faults.
+
+### Other changes
+- **Browser opening is simpler:** Automatic tries Chrome, then Edge on Windows or Safari on macOS, then the built-in viewer. External Blackboard links check the regular browser's school session and continue to the requested page after sign-in. You can still choose Built-in display directly. Previous browser-specific preferences migrate to Automatic.
+- **Login changes:** the separate **School sign-in (SSO / MFA)** button has been removed. The desktop login form uses school URL, username, and password. Schools that require an interactive SSO/MFA flow may not be compatible with this login path. Separate browser profiles and automatic password entry were retired; previously saved passwords from that experiment are removed on startup.
+- **Calendar controls:** List/Calendar and Week/Month are independent choices. Both views show the same selected period, with matching Previous, Next, and Today navigation.
+- **Refresh diagnostics:** Settings shows time to usable deadlines and links, plus request counts, failures, and retries by category. Repeated successful responses are reused during a refresh within a bounded cache.
+- **Security and resource limits:** authenticated requests require the exact HTTPS school address; native actions validate field types and lengths; large responses and action bursts have memory and worker limits. Downloads and ZIP files retain Internet-origin metadata for operating-system security checks.
+- **Updated build dependencies:** packaging checks dependency advisories and retains an inventory. User passwords, session cookies, and refresh tokens are not included in installers; the public Google desktop OAuth configuration is bundled.
+- **Three native builds:** Windows x64, Intel Mac, and Apple silicon installers are built from the same source revision and supplied with SHA-256 checksums and build metadata.
+- **Source organization:** application code lives in `src/`, documentation in `docs/`, and maintained directories have navigation guides. Start from source with `python src/run.py`.
+- This release contains the desktop app. Browser-extension prototypes and feasibility research are not packaged as part of the app.
 
 ## [0.4.0] - 2026-10-05
 

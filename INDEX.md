@@ -11,7 +11,7 @@ WhiteBoard desktop application and browser extension, source, resources, tests, 
 | [benchmarks/](benchmarks/INDEX.md) | Aggregate performance measurements without account credentials or individual coursework. |
 | [docs/](docs/INDEX.md) | Project documentation grouped by purpose; READMEs and directory guides remain beside the folders they describe. |
 | [extension/](extension/INDEX.md) | Manifest V3 browser extension: isolated Blackboard overlay, authenticated crawler, local cache, and shared frontend adapter. Build with `python tools/build_extension.py`. |
-| [packaging/](packaging/INDEX.md) | Current Windows and Apple silicon build scripts, installer definitions, and build validation. |
+| [packaging/](packaging/INDEX.md) | Current Windows, Intel Mac and Apple silicon build scripts, installer definitions, and build validation. |
 | [src/](src/INDEX.md) | Current Python application source. Start it from the repository root with `python src/run.py`. |
 | [static/](static/INDEX.md) | HTML, JavaScript, styles, and images rendered by the native desktop web view. |
 | [tests/](tests/INDEX.md) | Python and JavaScript regression checks. Run them from the repository root with `python tools/test.py`. |

@@ -13,9 +13,9 @@ Changelogs
 - Do not use packaging jargon (PyInstaller, Playwright, Flet, Chromium
   revisions, wheels, hooks, CI job names) unless a sentence is impossible
   without a short plain-language gloss.
-- Every version in docs/releases/CHANGELOG.md must have these three headings, in this order:
+- New versions in docs/releases/CHANGELOG.md must have these three headings, in this order:
 
-    ### Added features
+    ### New features
     ### Bugfixes
     ### Other changes
 
@@ -27,13 +27,12 @@ Changelogs
 
 Installers on every GitHub release
 ----------------------------------
-- Every 0.4.0 release must include both supported launchers:
-    1. Windows setup (.exe)
-    2. macOS Apple Silicon (.dmg)
-  Intel macOS is outside the 0.4.0 release scope.
-- Do not publish if either is missing. Do not let a Windows-only
-  build go out as a full release.
-- After a tag is pushed, confirm both files and SHA-256 checksums
+- Every 0.5.0 release must include all three native installers:
+    1. Windows x64 setup (.exe)
+    2. macOS Intel (.dmg)
+    3. macOS Apple Silicon (.dmg)
+- Do not publish if any installer is missing.
+- After a tag is pushed, confirm all three files and SHA-256 checksums
   are listed on the release page before telling anyone it is done.
 
 Broken releases
@@ -59,12 +58,19 @@ The previous Flet app, its installer, and its tests are in archive/original/.
 1. Set APP_VERSION in src/version.py for the current app. Leave archive/original alone.
 2. Add docs/releases/CHANGELOG.md notes using the three headings above.
 3. Commit each improvement separately. Run python tools/test.py and native packaged smoke tests.
-4. Follow packaging/README.md to build Windows x64 and Apple silicon from the same clean revision.
+4. Follow packaging/README.md to build Windows x64, Intel Mac and Apple silicon from the same clean revision.
 5. Verify signatures, notarization, install/update/uninstall and clean-machine launch before publishing.
-6. Push/tag/publish only when requested. Confirm both installers, checksums and readable notes.
+6. Push/tag/publish only when requested. Confirm all three installers, checksums and readable notes.
 
 0.4.0 signing exception
 ----------------------
 The owner explicitly approved publishing 0.4.0 without production signing.
 Windows is unsigned; macOS retains its ad-hoc signature and is not notarized.
 The published release notes disclose this status. This is specific to 0.4.0.
+
+0.5.0 signing exception
+----------------------
+The owner explicitly approved publishing the completed 0.5.0 candidates with
+unsigned Windows and ad-hoc signed, unnotarized Intel and Apple silicon Mac apps.
+The release notes disclose these limitations. This approval is specific to 0.5.0;
+production signing requirements remain in place for future versions.

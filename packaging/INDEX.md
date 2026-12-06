@@ -1,6 +1,6 @@
 # packaging index
 
-Current Windows and Apple silicon build scripts, installer definitions, and build validation.
+Current Windows, Intel Mac and Apple silicon build scripts, installer definitions, and build validation.
 
 | Entry | Purpose |
 | --- | --- |
@@ -13,6 +13,6 @@ Current Windows and Apple silicon build scripts, installer definitions, and buil
 | [prepare.py](prepare.py) | Validates release inputs and writes source revision metadata. |
 | [README.md](README.md) | Introduction and usage instructions for this part of the project. |
 | [requirements-build.txt](requirements-build.txt) | Pinned dependencies needed to build installers. |
-| [whiteboard-macos.spec](whiteboard-macos.spec) | Apple silicon PyInstaller application bundle definition. |
+| [whiteboard-macos.spec](whiteboard-macos.spec) | Native Intel and Apple silicon PyInstaller application bundle definition. |
 | [whiteboard.iss](whiteboard.iss) | Inno Setup Windows installation and uninstallation definition. |
 | [whiteboard.spec](whiteboard.spec) | PyInstaller application bundle definition. |

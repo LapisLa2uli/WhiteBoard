@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Native Apple silicon build; WHITEBOARD_RELEASE=1 requires signing/notarization.
+# Native Intel or Apple silicon build; WHITEBOARD_RELEASE=1 requires signing/notarization.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
@@ -11,6 +11,13 @@ APP="$DIST/WhiteBoard.app"
 RELEASE="${WHITEBOARD_RELEASE:-0}"
 SIGN_ID="${SIGN_ID:--}"
 export SIGN_ID
+WHITEBOARD_ARCH="${WHITEBOARD_ARCH:-$("$PYTHON" -c 'import platform; print(platform.machine())')}"
+export WHITEBOARD_ARCH
+case "$WHITEBOARD_ARCH" in
+  arm64) ARCH_LABEL=AppleSilicon; PLATFORM=macos-arm64 ;;
+  x86_64) ARCH_LABEL=Intel; PLATFORM=macos-x64 ;;
+  *) echo "Unsupported macOS architecture: $WHITEBOARD_ARCH" >&2; exit 1 ;;
+esac
 "$PYTHON" packaging/check_environment.py macos
 VERSION="$("$PYTHON" -c 'from src.version import APP_VERSION; print(APP_VERSION)')"
 PREPARE_ARGS=(macos)
@@ -42,7 +49,7 @@ SIGN_ARGS=(--force --sign "$SIGN_ID" --options runtime --entitlements "$WHITEBOA
 if [[ "$SIGN_ID" == '-' ]]; then SIGN_ARGS+=(--timestamp=none); else SIGN_ARGS+=(--timestamp); fi
 codesign "${SIGN_ARGS[@]}" "$APP"
 codesign --verify --deep --strict --verbose=2 "$APP"
-[[ "$(lipo -archs "$APP/Contents/MacOS/WhiteBoard")" == 'arm64' ]] || { echo "Wrong executable architecture" >&2; exit 1; }
+[[ "$(lipo -archs "$APP/Contents/MacOS/WhiteBoard")" == "$WHITEBOARD_ARCH" ]] || { echo "Wrong executable architecture" >&2; exit 1; }
 WHITEBOARD_DATA_DIR="$WORK/smoke-profile" "$APP/Contents/MacOS/WhiteBoard" --selftest
 
 if [[ "$RELEASE" == 1 ]]; then
@@ -55,7 +62,7 @@ fi
 mkdir "$WORK/image"
 ditto "$APP" "$WORK/image/WhiteBoard.app"
 ln -s /Applications "$WORK/image/Applications"
-DMG="$DIST/WhiteBoard-$VERSION-AppleSilicon.dmg"
+DMG="$DIST/WhiteBoard-$VERSION-$ARCH_LABEL.dmg"
 hdiutil create -ov -volname "WhiteBoard $VERSION" -srcfolder "$WORK/image" -format UDZO "$DMG"
 if [[ "$RELEASE" == 1 ]]; then
   codesign --force --sign "$SIGN_ID" --timestamp "$DMG"
@@ -64,6 +71,6 @@ if [[ "$RELEASE" == 1 ]]; then
   xcrun stapler validate "$DMG"
   codesign --verify --strict "$DMG"
 fi
-(cd "$DIST" && shasum -a 256 "$(basename "$DMG")" > SHA256SUMS-macos.txt)
-cp "$WHITEBOARD_BUILD_INFO" "$DIST/build-info-macos.json"
+(cd "$DIST" && shasum -a 256 "$(basename "$DMG")" > "SHA256SUMS-$PLATFORM.txt")
+cp "$WHITEBOARD_BUILD_INFO" "$DIST/build-info-$PLATFORM.json"
 echo "Built $DMG. Release signing/notarization enabled: $RELEASE"

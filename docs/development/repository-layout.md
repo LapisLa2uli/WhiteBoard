@@ -7,6 +7,7 @@ introduces the app; [INDEX.md](../../INDEX.md) provides the full directory inven
 | --- | --- |
 | `src/` | Current Python application, with `app/` presentation helpers, `blackboard/` data integration, and `host/` native platform components. |
 | `static/` | Dashboard and document-tab HTML, JavaScript, CSS, and images. |
+| `extension/` | Manifest V3 overlay, browser crawler, storage worker and adapters for the shared dashboard. |
 | `assets/` | Shared icons, installer artwork, and WebView2 loader. |
 | `tests/` | Python and JavaScript regressions. |
 | `tools/` | Test runners, benchmarks, interactive checks, and directory-guide maintenance. |
@@ -22,6 +23,8 @@ python src/run.py
 python tools/test.py
 python tools/benchmark_loading.py
 python tools/verify_navigation.py --browser chromium
+python tools/build_extension.py
+python tools/verify_extension.py
 ```
 
 The interactive UI checker needs developer-installed Playwright and its Chromium

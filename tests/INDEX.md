@@ -11,6 +11,7 @@ Python and JavaScript regression checks. Run them from the repository root with 
 | [contents_search.cjs](contents_search.cjs) | Regression checks for contents search. |
 | [contents_selection.cjs](contents_selection.cjs) | Regression checks for contents selection. |
 | [DESCRIPTION.md](DESCRIPTION.md) | Purpose and documentation scope of this directory. |
+| [extension_runtime.cjs](extension_runtime.cjs) | Regression checks for extension runtime. |
 | [grades_sort.cjs](grades_sort.cjs) | Regression checks for grades sort. |
 | [html_downloads.cjs](html_downloads.cjs) | Regression checks for html downloads. |
 | [INDEX.md](INDEX.md) | Inventory of this directory and the purpose of each maintained entry. |

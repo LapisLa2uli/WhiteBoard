@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "WhiteBoard for Blackboard",
+  "version": "0.1.0",
+  "description": "Your WhiteBoard dashboard, assignments, grades and searchable course files inside Blackboard.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://shs.blackboardchina.cn/*"],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_title": "Open WhiteBoard on Blackboard"},
+  "icons": {"128": "ui/logo.png"},
+  "content_scripts": [{
+    "matches": ["https://shs.blackboardchina.cn/*"],
+    "js": ["config.js", "core.js", "crawler.js", "content.js"],
+    "run_at": "document_idle",
+    "all_frames": false
+  }],
+  "web_accessible_resources": [{
+    "resources": ["ui/*"],
+    "matches": ["https://shs.blackboardchina.cn/*"]
+  }],
+  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'"}
+}

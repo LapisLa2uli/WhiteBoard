@@ -1,5 +1,9 @@
 # Blackboard extension feasibility — 6 December 2026
 
+Implementation update: a loadable MV3 preview is now in `extension/`. See the
+[extension guide](../guides/chrome-extension.md) for installation, current scope
+and live validation. The assessment below records the earlier feasibility work.
+
 Assessed application revision: `28a2e61`. This is an architectural and product
 assessment, with a disposable synthetic extension experiment. No extension was
 installed into the user's browser and no production application code was changed.

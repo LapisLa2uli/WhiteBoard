@@ -7,6 +7,7 @@ headings below. Packaging and GitHub Releases copy this text.
 ## [Unreleased]
 
 ### Added features
+- A Chrome extension preview brings WhiteBoard's dashboard, assignments, calendar, grades and searchable course files directly onto Blackboard. It uses your existing browser sign-in and includes an Original Blackboard switch. Native pages handle submissions, tests and downloads. See the Chrome extension guide for installation and current limits.
 - Contents shows reuse/change counts, unknown sizes and incomplete courses with reasons. Retry failed courses checks those sections without reloading other courses, grades or deadlines.
 - Inspect local storage for each account in Settings, including category sizes and update dates, and clear cached course data with confirmation.
 - Queue a download while files are being indexed, with visible waiting status and Cancel. Downloads start when refresh releases the school browser.
